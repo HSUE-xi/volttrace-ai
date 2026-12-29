@@ -10,5 +10,5 @@ COPY shared/ shared/
 COPY tests/ tests/
 COPY --chown=999:999 infrastructure/ infrastructure/
 USER 999:999
-RUN mkdir -p /var/tmp/vt/db /var/tmp/vt/broker /var/tmp/vt/writer /var/tmp/vt/reader
+RUN mkdir -p /var/tmp/vt/db /var/tmp/vt/broker /var/tmp/vt/writer /var/tmp/vt/reader /var/tmp/vt/api
 CMD ["python", "-m", "backend.integrations.mqtt.consumer"]

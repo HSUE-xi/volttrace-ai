@@ -19,6 +19,7 @@ services:
       - brokerkeys:/var/tmp/vt/broker
       - writerkeys:/var/tmp/vt/writer
       - readerkeys:/var/tmp/vt/reader
+      - apikeys:/var/tmp/vt/api
 
   db:
     image: postgres:16-bookworm
@@ -96,7 +97,22 @@ services:
 
   probe:
     <<: *verify
-    command: ["env", "VT_SITE_ID=HOME-001", "python", "-m", "uvicorn",
+    command: ["python", "-c", "import signal,sys; signal.signal(signal.SIGTERM,lambda *_:sys.exit(0)); signal.pause()"]
+    tmpfs: [/tmp]
+
+  api:
+    <<: *app
+    profiles: [test]
+    depends_on:
+      probe: {condition: service_started}
+      db: {condition: service_healthy}
+    network_mode: service:probe
+    environment:
+      VT_PG_HOST: db
+      VT_CREDENTIALS: /run/vt/api
+    volumes:
+      - apikeys:/run/vt/api:ro
+    command: ["python", "-m", "uvicorn",
               "backend.modules.events.api:app", "--host", "127.0.0.1",
               "--port", "58491", "--no-access-log"]
     tmpfs: [/tmp]
@@ -114,4 +130,5 @@ volumes:
   brokerkeys: {}
   writerkeys: {}
   readerkeys: {}
+  apikeys: {}
   pgdata: {}

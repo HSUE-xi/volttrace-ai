@@ -1,6 +1,6 @@
 # PostgreSQL 16 資料表與 ERD
 
-全新開發資料庫依檔名執行 [18 張基礎表](../infrastructure/postgres/01-schema.sql)、[示範資料](../infrastructure/postgres/02-demo.sql)、[測試角色](../infrastructure/postgres/03-access.sql)、[事件規則與狀態機](../infrastructure/postgres/04-events.sql)，共 19 張表。Reading 只是部分欄位，請勿用 ORM create_all 取代完整初始化。舊資料卷不會自動更新。未經授權不套用到既有資料庫。
+全新開發資料庫依檔名執行 [18 張基礎表](../infrastructure/postgres/01-schema.sql)、[示範資料](../infrastructure/postgres/02-demo.sql)、[測試角色](../infrastructure/postgres/03-access.sql)、[事件規則與狀態機](../infrastructure/postgres/04-events.sql) 及 [帳號、工作階段與列層級安全政策](../infrastructure/postgres/05-auth.sql)，共 21 張表。Reading 只是部分欄位，請勿用 ORM create_all 取代完整初始化。舊資料卷不會自動更新。未經授權不套用到既有資料庫。
 
 ## 住宅、量測及診斷
 
@@ -9,6 +9,10 @@
 ```mermaid
 erDiagram
     USERS ||--o{ SITE_MEMBERS : joins
+    USERS ||--o| AUTH_ACCOUNTS : authenticates
+    SITES o|--o{ AUTH_ACCOUNTS : limits_service
+    AUTH_ACCOUNTS ||--o{ AUTH_SESSIONS : holds
+    SITES ||--o{ AUTH_SESSIONS : scopes
     SITES ||--o{ SITE_MEMBERS : authorizes
     SITES ||--o{ ASSETS : contains
     ASSETS ||--o{ APPLIANCES : supplies
@@ -97,6 +101,6 @@ erDiagram
 - 每個迴路同一故障類別同時只允許一件 active 事件。設備恢復與人工處理狀態可分開更新。
 - 證據與草稿須屬於同一調查。量測型證據還要符合事件的住宅與迴路。
 - 每版草稿只允許一次決策，限當戶 resident。退回必填原因，只有 approve 能建立工單，每次核准最多建一張。
-- 表結構已建立。登入、判斷是否最新草稿、事件轉移、工具權限與背景工作調度仍需應用程式實作。
+- [登入與決策 API](auth-api.md) 在單一交易內鎖定事件，檢查最新草稿、住戶和決策重送，寫入狀態與稽核。工具權限及背景工作調度另行處理。
 
 實測與重現方式見[整合驗收](integration.md)。僅測 SQL 編譯與 SQLite 時可執行 `uv run python -m pytest tests/test_store.py`。

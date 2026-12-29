@@ -8,7 +8,7 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 COMPOSE_PATH = REPO_ROOT / "compose.yaml"
-KEY_VOLUMES = frozenset({"dbkeys", "brokerkeys", "writerkeys", "readerkeys"})
+KEY_VOLUMES = frozenset({"dbkeys", "brokerkeys", "writerkeys", "readerkeys", "apikeys"})
 
 
 @pytest.fixture(scope="module")
@@ -79,6 +79,7 @@ def test_init_has_no_network(compose_data: dict[str, Any]) -> None:
         ("consumer", "writerkeys"),
         ("verify", "readerkeys"),
         ("probe", "readerkeys"),
+        ("api", "apikeys"),
     ],
 )
 def test_key_volume_isolation_and_read_only(
@@ -97,7 +98,7 @@ def test_key_volume_isolation_and_read_only(
     assert all(read_only for _, read_only in key_mounts)
 
 
-@pytest.mark.parametrize("name", ["verify", "probe"])
+@pytest.mark.parametrize("name", ["verify", "probe", "api"])
 def test_verify_uses_only_test_profile(compose_data: dict[str, Any], name: str) -> None:
     assert compose_data["services"][name].get("profiles") == ["test"]
 

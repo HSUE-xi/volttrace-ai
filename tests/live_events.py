@@ -5,18 +5,24 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
+from functools import cache
 from uuid import uuid4
 
 from tests.event_cases import event_cases
 from tests.live_flow import publish
+from tests.auth_http import login
 
 BASE = "http://127.0.0.1:58491/api/v1/events"
 TOPIC = "telemetry/HOME-001/CIR-003"
 
 
+resident = cache(login)
+
+
 def get(path):
-    with urlopen(BASE + path, timeout=3) as result:
+    req = Request(BASE + path, headers={"Authorization": "Bearer " + resident("alice")})
+    with urlopen(req, timeout=3) as result:
         return json.load(result)
 
 

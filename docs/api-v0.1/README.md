@@ -28,7 +28,7 @@ uv run --locked --no-dev python -m uvicorn backend.team_api:app --host 127.0.0.1
 
 **本機 Mock** 使用 http://127.0.0.1:8010。以下 20 條皆可試。所有 POST 是獨立格式預覽，前一個 POST 不會改變下一次 GET。工單是另一時點的範例，看到 WO-001 不代表剛才已完成核准。
 
-**PostgreSQL 讀取端** 由後端另行啟動。GET /health 回傳 mode=postgres，另有下列三條事件查詢。兩種模式共用 EventRow 和 Change。OpenAPI 的 x-volttrace-mode 標示兩邊可用的事件路由。真實事件 ID 由伺服器建立，需先查清單，不要將 EVT-001 寫死。讀取端只限指定示範住宅，尚未開放正式登入或對外部署。
+**PostgreSQL 服務** 由後端另行啟動。GET /health 回傳 mode=postgres。v0.1 的 x-volttrace-mode 記錄最初的 Mock 範圍。目前後端已支援下列三條事件查詢、草稿讀取、核准、退回及工單清單，均須登入。請另外參考[住宅授權說明](../auth-api.md)及[實際服務 OpenAPI](../auth-openapi.json)。真實事件 ID 由伺服器建立，需先查清單，不要將 EVT-001 寫死。
 
 | 實測過的事件查詢 | 回傳 |
 | --- | --- |
@@ -42,7 +42,7 @@ uv run --locked --no-dev python -m uvicorn backend.team_api:app --host 127.0.0.1
 
 started_at 為開始連續符合條件的量測時間，opened_at 為判定成立的時間。last_at、peak_value 和 observation_count 從判定成立那筆起更新，包含恢復確認。current_ratio 的峰值為比值，leakage_ma 為毫安。Mock 廚房額定值採 10 A，獨立資料庫示範種子為 20 A，均為合成案例。請讀取各自的規則快照，勿用作實體保護設定。
 
-## 本階段僅提供格式預覽的 HTTP 路由
+## v0.1 格式預覽的 HTTP 路由
 
 下表中的相對路徑加上 /api/v1。欄位型別與是否必填以 openapi.json 為準。
 

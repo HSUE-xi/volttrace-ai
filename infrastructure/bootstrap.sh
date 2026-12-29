@@ -8,18 +8,20 @@ if test -e db/ready; then
     test -s "$name/client.key" && test -s "$name/client.pem" || exit 1
   done
   test -s db/owner.password
+  test -s api/password
   exit 0
 fi
-for path in db broker writer reader; do
+for path in db broker writer reader api; do
   test -d "$path"
   test -z "$(ls -A "$path")" || exit 1
 done
-for name in owner writer reader; do
+for name in owner writer reader api; do
   openssl rand -hex 32 | tr -d '\n' > "db/$name.password"
   test "$(wc -c < "db/$name.password")" -eq 64
 done
 cp db/writer.password writer/password
 cp db/reader.password reader/password
+cp db/api.password api/password
 ca=$(mktemp -d)
 openssl req -x509 -newkey rsa:3072 -nodes -days 90 -subj /CN=VoltTrace-Dev-CA \
   -keyout "$ca/ca.key" -out "$ca/ca.pem" 2>/dev/null

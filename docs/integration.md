@@ -4,7 +4,7 @@
 
 實際測試在 WSL 的 PostgreSQL 16.16、Mosquitto 2.0.18、Python 收件端與 Uvicorn 進行。初始批次 113 筆訊息通過後，另送 29 筆事件情境、一次重送和一筆新 UUID 的遲到量測。最終資料庫保留 130 筆不同量測和 3 件事件。收件端重啟後仍能完成恢復計時，資料庫重啟後筆數一致。測試同時檢查跨住宅同名迴路、狀態跳轉、過期決策、API 過濾分頁與狀態歷程。
 
-獨立唯讀服務採 `backend.modules.events.api:app`，僅限本機開發。由啟動程序提供 VT_SITE_ID、VT_PG_HOST、VT_PG_PORT、VT_CREDENTIALS（讀取角色的私有掛載目錄）。`tests/native-flow.sh` 會自動啟動並停止此服務。未實作使用者登入，不可直接暴露給外網。
+獨立[登入與決策服務](auth-api.md)採 `backend.modules.events.api:app`，僅限本機開發。由啟動程序提供 VT_PG_HOST、VT_PG_PORT、VT_CREDENTIALS（vt_api 的私有掛載目錄）。住宅綁定於登入工作階段。`tests/native-flow.sh` 會自動啟動並停止此服務，完整決策驗收使用下方 Docker 流程。
 
 本機測試用 [YAML](../backend/modules/events/rules.yaml) 在收件端啟動時載入。依住宅、迴路、類型鎖定 rule_progress。大於啟動值、小於恢復值才計時，等於邊界不算。超過 2 秒缺口重計候選期間。額定值缺漏時不推測過載，漏電仍可判斷。規則只供合成資料使用。
 
@@ -27,7 +27,7 @@
 
 ### 完整容器驗收
 
-2026-12-29 在 Ubuntu WSL 2 使用 rootless Docker Engine 29.1.3、Compose 2.40.3、PostgreSQL 16.16 和 Mosquitto 2.1.4 實測。前兩輪資料核對通過，但收件端停機逾時。加入 SIGTERM 處理後，第三輪通過下列所有檢查，5 個容器均以 0 退出。此測試沒有使用 Docker Desktop 或外部服務。
+實測環境為 Ubuntu WSL 2、rootless Docker Engine 29.1.3、Compose 2.40.3、PostgreSQL 16.16 和 Mosquitto 2.1.4。測試使用內部網路，不發布主機連接埠。
 
 從專案根目錄執行下列命令。需使用 Linux 或 WSL、本機 Docker Unix socket、Compose v2 和 Buildx。第一次建置需要連網下載官方映像與鎖定的 Python 套件。
 
@@ -37,13 +37,14 @@ sh tests/docker-flow.sh
 
 [驗收腳本](../tests/docker-flow.sh) 每次建立隨機名稱的專案、獨立映像標籤和新卷。請記下第一行的專案名稱。測試結束或發生錯誤時只停止這次的容器。容器、映像和資料卷會保留，佔用磁碟空間。勿分享卷內的私鑰和密碼。
 
-測試專用的 probe 只在容器內的 127.0.0.1:58491 啟動唯讀 API，使用 reader 角色。量測從 MQTT 以雙向 TLS 和 QoS 1 送入，經 consumer 寫入資料庫。[比對程式](../tests/docker_check.py) 用另一路唯讀 SQL 查詢比對 HTTP 結果。驗收包含以下步驟。
+api 和 probe 共用網路命名空間，僅透過 127.0.0.1:58491 通訊。api 使用獨立 vt_api 角色，probe 只掛載 reader 卷。量測從 MQTT 以雙向 TLS 和 QoS 1 送入，經 consumer 寫入資料庫。[比對程式](../tests/docker_check.py) 用另一路唯讀 SQL 查詢比對 HTTP 結果。驗收包含以下步驟。
 
-1. 確認兩個網路均為 internal，初始化 19 張表，確認量測和事件為空，執行會回滾的狀態機與核准約束測試。
+1. 確認兩個網路均為 internal，初始化 21 張表，確認量測和事件為空，執行會回滾的狀態機與核准約束測試。
 2. 重啟 Broker，確認原收件程序重新取得 QoS 1 訂閱。送出 113 筆基準訊息，檢查 100 筆正確寫入、10 筆重送、1 筆衝突和 2 筆拒收。
 3. 送入過載和漏電情境，在恢復候選時間落庫後重啟收件端。補送重複與遲到量測，檢查恢復時間、事件合併、重新發生、HTTP 分頁和錯誤回應。
 4. 重啟資料庫，逐筆核對 130 個 UUID 和量測內容。比對 SQL 和 HTTP 的 3 件事件、時間、狀態、來源訊息，以及重啟前後的完整 HTTP 歷程。預期過載與漏電各恢復 1 件，另有 1 件新過載仍活躍。
-5. 核對容器啟動時間確實改變，結束時驗證本輪所有容器退出碼為 0。
+5. 使用兩個住宅與六個合成帳號。[測試資料](../tests/approval-fixture.sql) 將 MQTT 產生的活躍事件接上合成調查與草稿，另一戶另建同名迴路的對照事件。核對登入、跨戶、角色、證據和版本限制。
+6. [HTTP 測試](../tests/auth_http.py) 退回 v1，確認沒有工單。以合成調查提供 v2，六次並行核准只產生一張工單。重啟 PostgreSQL 後重送決策，核對稽核、權杖到期、停用、角色異動和登入冷卻。驗證六個容器退出碼為 0。
 
 ### 僅驗證基準量測
 
@@ -57,7 +58,7 @@ docker compose exec -T db psql -X -U vt_owner -d volttrace -c "SELECT count(*),c
 docker compose stop
 ```
 
-首次啟動 init 產生隨機密碼、測試 CA、伺服器和用戶端憑證，以不同卷供 db、broker、consumer、verify 使用。CA 私鑰僅留在 init 的暫存檔案系統。用戶端憑證有效 60 天，僅供本機開發。PostgreSQL 在空白資料卷執行四份 SQL。已有資料卷不會自動更新結構。
+首次啟動 init 產生隨機密碼、測試 CA、伺服器和用戶端憑證。CA 私鑰僅留在 init 的暫存檔案系統。用戶端憑證有效 60 天，僅供本機開發。PostgreSQL 在空白資料卷執行五份 SQL。已有資料卷不會自動更新結構。
 
 verify 每次產生新 UUID，成功一輪會新增 100 筆資料。重跑時只比對該批 ID。需要全新環境時可用一致的新 `docker compose -p <新名稱>` 執行所有命令，保留舊資料。診斷時檢查 `docker compose ps -a` 和 `docker compose logs consumer broker`。
 

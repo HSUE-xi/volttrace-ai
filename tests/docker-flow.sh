@@ -45,13 +45,15 @@ dc build probe
 # Only stop this run. Never remove containers or volumes, even on failure.
 trap 'dc stop --timeout 15 || exit 1' EXIT
 trap 'exit 1' INT TERM HUP
-dc up --no-build --pull never -d --wait --wait-timeout 120 probe
+dc up --no-build --pull never -d --wait --wait-timeout 120 api
 for network in devices storage; do
     test "$(docker network inspect -f '{{.Internal}}' "${project}_$network")" = true
 done
-test "$(sql "SELECT count(*) FROM pg_tables WHERE schemaname='public'")" = 19
+test "$(sql "SELECT count(*) FROM pg_tables WHERE schemaname='public'")" = 21
 test "$(sql 'SELECT (SELECT count(*) FROM telemetry)+(SELECT count(*) FROM events)')" = 0
 dc exec -T db psql -Xq -v ON_ERROR_STOP=1 -U vt_owner -d volttrace < tests/constraints.sql >/dev/null
+dc exec -T probe python -m tests.auth_http seed | dc exec -T db psql -Xq -v ON_ERROR_STOP=1 -U vt_owner -d volttrace >/dev/null
+test "$(sql 'SELECT count(*) FROM auth_accounts')" = 6
 consumer_id=$(dc ps -q consumer)
 started=$(docker inspect -f '{{.State.StartedAt}}' "$consumer_id")
 subscriptions() { dc logs --no-color consumer | grep -c 'Subscribed to telemetry at QoS 1'; }
@@ -73,9 +75,18 @@ test "$(dc logs --no-color consumer | grep -c 'Discarded telemetry: conflict')" 
 test "$(dc logs --no-color consumer | grep -c 'Discarded telemetry: rejected')" = 2
 restart_checked db
 dc exec -T probe timeout 30 python -m tests.docker_check compare
+dc exec -T db psql -Xq -v ON_ERROR_STOP=1 -U vt_owner -d volttrace < tests/approval-fixture.sql >/dev/null
+dc exec -T probe timeout 90 python -m tests.auth_http reject
+dc exec -T db psql -Xq -v ON_ERROR_STOP=1 -U vt_owner -d volttrace < tests/revised-draft.sql >/dev/null
+dc exec -T probe timeout 90 python -m tests.auth_http approve
+restart_checked db
+dc exec -T probe timeout 30 python -m tests.auth_http persisted
+dc exec -T db psql -Xq -v ON_ERROR_STOP=1 -U vt_owner -d volttrace < tests/approval-check.sql >/dev/null
+dc exec -T probe timeout 30 python -m tests.auth_http revoked
+echo 'PASS: decision ownership, audit, RLS, persisted order and revoked sessions'
 dc stop --timeout 15
 trap - EXIT
-for service in consumer db broker probe init; do
+for service in consumer db broker probe init api; do
     test "$(docker inspect -f '{{.State.ExitCode}}' "$(dc ps -aq "$service")")" = 0
 done
-echo 'PASS: all five containers exited cleanly'
+echo 'PASS: all six containers exited cleanly'
