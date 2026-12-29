@@ -14,7 +14,13 @@ uv run --locked python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 
 開啟 [本機展示](http://127.0.0.1:8000/) → 展開量測紀錄 → 模擬住戶核准 → 模擬電工接單。重新整理重播。用 [Swagger](http://127.0.0.1:8000/docs) 測試 API。
 
-本版使用固定事件與單筆示範量測，無法據此判定持續過載。核准及接單只改變瀏覽器畫面。沒有接通 MQTT、資料庫、真實模型、登入或通知。僅限本機假資料展示。
+展示頁使用固定事件與單筆示範量測，無法據此判定持續過載。核准及接單只改變瀏覽器畫面。此頁尚未接通 MQTT、資料庫、真實模型、登入或通知。僅限本機假資料展示。
+
+## 後端開發
+
+請先看[共用契約](docs/contracts.md)與[量測表及測試](docs/storage.md)。獨立 MQTT 收件程序和展示頁分開執行。需先準備 PostgreSQL 的 telemetry 表、受信任的 TLS Broker 及只可訂閱量測的服務帳號。以受控環境提供 DATABASE_URL、MQTT_HOST、MQTT_USERNAME、MQTT_PASSWORD，私有 CA 另設 MQTT_CA_FILE。切勿提交密碼或連線字串。
+
+準備好後以 `uv run --locked python -m backend.integrations.mqtt.consumer` 啟動單一收件程序。使用 TLS 8883、固定 client ID、持久工作階段及 QoS 1。訂閱 `telemetry/+/+`，逐筆確認 topic 和內容相符。拒收 retained、超過 16 KiB、格式錯誤或 ID 衝突的訊息並記錄原因類別。有效資料在交易完成後才 ACK。儲存失敗則退出，需重啟並由 Broker 重送。
 
 ## 介面草案
 

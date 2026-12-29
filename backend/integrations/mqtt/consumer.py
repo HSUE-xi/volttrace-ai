@@ -1,0 +1,86 @@
+"""Dedicated, serial QoS 1 subscriber. Run separately from FastAPI."""
+import asyncio
+import logging
+import os
+import ssl
+
+import paho.mqtt.client as mqtt
+from pydantic import ValidationError
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from backend.modules.telemetry.store import MessageConflict, postgres_engine, save
+from shared.contracts import Telemetry
+
+log = logging.getLogger(__name__)
+TOPIC = "telemetry/+/+"
+
+
+async def receive(engine: AsyncEngine, client: mqtt.Client, msg: mqtt.MQTTMessage) -> str:
+    if msg.qos != 1:
+        log.warning("Ignored unsupported delivery level")
+        return "unsupported"
+    try:
+        if len(msg.payload) > 16384 or msg.retain:
+            outcome = "rejected"
+        else:
+            reading = Telemetry.model_validate_json(msg.payload)
+            if msg.topic != reading.topic:
+                outcome = "rejected"
+            else:
+                written = await save(engine, reading)
+                outcome = "stored" if written else "duplicate"
+    except ValidationError:
+        outcome = "rejected"
+    except MessageConflict:
+        outcome = "conflict"
+
+    # Permanent invalid input is discarded. Storage errors propagate before ACK.
+    if outcome in {"rejected", "conflict"}:
+        log.warning("Discarded telemetry: %s", outcome)
+    if client.ack(msg.mid, msg.qos) != mqtt.MQTT_ERR_SUCCESS:
+        raise ConnectionError("MQTT acknowledgement failed")
+    return outcome
+
+
+def subscribe(client, userdata, flags, reason_code, properties):
+    if reason_code.is_failure:
+        raise ConnectionError("Broker refused connection")
+    result, _ = client.subscribe(TOPIC, qos=1)
+    if result != mqtt.MQTT_ERR_SUCCESS:
+        raise ConnectionError("Subscription request failed")
+
+
+def subscribed(client, userdata, mid, reason_codes, properties):
+    if len(reason_codes) != 1 or reason_codes[0].value != 1:
+        raise ConnectionError("Broker did not grant QoS 1")
+
+
+def main():
+    client = mqtt.Client(
+        mqtt.CallbackAPIVersion.VERSION2, client_id="volttrace-telemetry-v1",
+        clean_session=False, manual_ack=True,
+    )
+    client.tls_set_context(ssl.create_default_context(cafile=os.getenv("MQTT_CA_FILE")))
+    client.username_pw_set(os.environ["MQTT_USERNAME"], os.environ["MQTT_PASSWORD"])
+    client.on_connect = subscribe
+    client.on_subscribe = subscribed
+    engine = postgres_engine(os.environ["DATABASE_URL"])
+    with asyncio.Runner() as runner:
+        def handle(connection, userdata, message):
+            runner.run(asyncio.wait_for(receive(engine, connection, message), timeout=10))
+
+        client.on_message = handle
+        try:
+            client.connect(os.environ["MQTT_HOST"], port=8883, keepalive=60)
+            client.loop_forever()
+        finally:
+            client.disconnect()
+            runner.run(engine.dispose())
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        log.error("Subscriber stopped (%s)", type(error).__name__)
+        raise SystemExit(1) from None
