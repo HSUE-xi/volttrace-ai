@@ -1,10 +1,11 @@
 """Local fixtures only. No external action or production approval route."""
+import json
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
-from shared.contracts import Telemetry
+from shared.contracts import Event, Telemetry
 
 ROOT = Path(__file__).resolve().parents[1]
 sample = Telemetry.model_validate_json((ROOT / "shared/examples/telemetry.json").read_bytes())
@@ -13,10 +14,8 @@ assets = {
     f"CIR-{i:03}": dict(site_id=sample.site_id, asset_id=f"CIR-{i:03}", area=area)
     for i, area in enumerate(areas, 1)
 }
-event = dict(event_id="EVT-001", site_id=sample.site_id, asset_id=sample.asset_id,
-             condition_status="active", workflow_status="pending_approval",
-             evidence_ids=[str(sample.message_id)], draft_version=1,
-             summary="模擬案例：廚房疑似持續負載異常，尚缺個別電器紀錄。")
+fixtures = json.loads((ROOT / "shared/examples/workflow.json").read_bytes())
+event = Event.model_validate(fixtures["Event"])
 app = FastAPI(title="VoltTrace AI · Mock API", version="0.1.0")
 api = "/api/v1"
 
@@ -55,18 +54,17 @@ def history(asset_id: str) -> list[Telemetry]:
 
 
 @app.get(api + "/events")
-def events():
+def events() -> list[Event]:
     return [event]
 
 
 @app.get(api + "/events/{event_id}")
-def detail(event_id: str):
-    if event_id != event["event_id"]:
+def detail(event_id: str) -> Event:
+    if event_id != event.event_id:
         raise HTTPException(404, "Unknown event")
     return event
 
 
 @app.post("/demo/validate")
 def validate_measurement(payload: Telemetry):
-    return {"topic": f"telemetry/{payload.site_id}/{payload.asset_id}",
-            "message_id": payload.message_id}
+    return {"topic": payload.topic, "message_id": payload.message_id}

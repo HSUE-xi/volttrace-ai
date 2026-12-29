@@ -1,0 +1,75 @@
+{
+  "Waveform": {
+    "waveform_id": "WF-001",
+    "site_id": "HOME-001",
+    "asset_id": "CIR-002",
+    "message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+    "sample_rate_hz": 16000,
+    "duration_ms": 500,
+    "storage_key": "HOME-001/2027-01-04/WF-001.npz"
+  },
+  "Prediction": {
+    "waveform_id": "WF-001",
+    "model_name": "waveform_demo",
+    "model_version": "0.1",
+    "predictions": {
+      "normal": 0.95,
+      "arc": 0.05
+    },
+    "data_quality": "valid",
+    "inference_time_ms": 20
+  },
+  "Event": {
+    "event_id": "EVT-001",
+    "site_id": "HOME-001",
+    "asset_id": "CIR-002",
+    "draft_version": 1,
+    "summary": "模擬案例：廚房疑似負載異常，尚缺連續量測及個別電器紀錄。",
+    "evidence_ids": [
+      "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+    ],
+    "fault_type": "overload",
+    "condition_status": "active",
+    "workflow_status": "pending_approval"
+  },
+  "Investigation": {
+    "investigation_id": "INV-001",
+    "event_id": "EVT-001",
+    "status": "completed",
+    "tools_used": [
+      "get_history"
+    ]
+  },
+  "Evidence": {
+    "investigation_id": "INV-001",
+    "evidence_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+    "source_type": "telemetry",
+    "source_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+    "observed_at": "2027-01-04T10:30:00+08:00",
+    "observation": "量測電流 12.5 A"
+  },
+  "Draft": {
+    "investigation_id": "INV-001",
+    "draft_version": 1,
+    "summary": "模擬案例：廚房疑似負載異常，尚缺連續量測及個別電器紀錄。",
+    "evidence_ids": [
+      "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+    ],
+    "sufficiency": "low",
+    "missing": [
+      "連續量測",
+      "個別電器紀錄"
+    ]
+  },
+  "Approval": {
+    "approval_id": "APR-001",
+    "event_id": "EVT-001",
+    "draft_version": 1,
+    "decision": "approve"
+  },
+  "WorkOrder": {
+    "approval_id": "APR-001",
+    "work_order_id": "WO-001",
+    "status": "created"
+  }
+}
