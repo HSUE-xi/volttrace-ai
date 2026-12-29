@@ -1,0 +1,104 @@
+name: volttrace-dev
+x-app: &app
+  build: .
+  image: volttrace-local:dev
+  user: "999:999"
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+services:
+  init:
+    <<: *app
+    command: ["sh", "infrastructure/bootstrap.sh"]
+    environment:
+      VT_ROOT: /var/tmp/vt
+    network_mode: none
+    tmpfs: [/tmp]
+    volumes:
+      - dbkeys:/var/tmp/vt/db
+      - brokerkeys:/var/tmp/vt/broker
+      - writerkeys:/var/tmp/vt/writer
+      - readerkeys:/var/tmp/vt/reader
+
+  db:
+    image: postgres:16-bookworm
+    user: "999:999"
+    depends_on:
+      init: {condition: service_completed_successfully}
+    environment:
+      POSTGRES_DB: volttrace
+      POSTGRES_USER: vt_owner
+      POSTGRES_PASSWORD_FILE: /run/vt/db/owner.password
+      VT_SECRETS: /run/vt/db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - dbkeys:/run/vt/db:ro
+      - ./infrastructure/postgres:/docker-entrypoint-initdb.d:ro
+    networks: [storage]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U vt_owner -d volttrace"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  broker:
+    image: eclipse-mosquitto:2
+    user: "999:999"
+    entrypoint: ["mosquitto", "-c", "/etc/volttrace/mosquitto.conf"]
+    depends_on:
+      init: {condition: service_completed_successfully}
+    volumes:
+      - brokerkeys:/run/vt/broker
+      - ./infrastructure/mosquitto.conf:/etc/volttrace/mosquitto.conf:ro
+      - ./infrastructure/mosquitto.acl:/etc/volttrace/mosquitto.acl:ro
+    networks: [devices]
+    healthcheck:
+      test: ["CMD-SHELL", "grep -qE ':22B3 +[^ ]+ +0A ' /proc/net/tcp /proc/net/tcp6"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  consumer:
+    <<: *app
+    restart: "on-failure:3"
+    depends_on:
+      db: {condition: service_healthy}
+      broker: {condition: service_healthy}
+    environment:
+      MQTT_HOST: broker
+      VT_PG_HOST: db
+      VT_CREDENTIALS: /run/vt/writer
+      VT_HEALTHCHECK: "1"
+    networks: [devices, storage]
+    volumes:
+      - writerkeys:/run/vt/writer:ro
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/volttrace-subscribed"]
+      interval: 2s
+      timeout: 2s
+      retries: 25
+
+  verify:
+    <<: *app
+    profiles: [test]
+    command: ["python", "-m", "tests.live_flow"]
+    depends_on:
+      consumer: {condition: service_healthy}
+    environment:
+      MQTT_HOST: broker
+      VT_PG_HOST: db
+      VT_CREDENTIALS: /run/vt/reader
+    networks: [devices, storage]
+    volumes:
+      - readerkeys:/run/vt/reader:ro
+
+networks:
+  devices: {internal: true}
+  storage: {internal: true}
+volumes:
+  dbkeys: {}
+  brokerkeys: {}
+  writerkeys: {}
+  readerkeys: {}
+  pgdata: {}

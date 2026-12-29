@@ -3,13 +3,16 @@ import asyncio
 import logging
 import os
 import ssl
+from pathlib import Path
 
 import paho.mqtt.client as mqtt
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.exc import IntegrityError
 
 from backend.modules.telemetry.store import MessageConflict, postgres_engine, save
 from shared.contracts import Telemetry
+from infrastructure.runtime import database_url, tls_context
 
 log = logging.getLogger(__name__)
 TOPIC = "telemetry/+/+"
@@ -33,6 +36,11 @@ async def receive(engine: AsyncEngine, client: mqtt.Client, msg: mqtt.MQTTMessag
         outcome = "rejected"
     except MessageConflict:
         outcome = "conflict"
+    except IntegrityError as exc:
+        # An unregistered circuit must not block the persistent subscription.
+        if getattr(exc.orig, "sqlstate", None) != "23503":
+            raise
+        outcome = "rejected"
 
     # Permanent invalid input is discarded. Storage errors propagate before ACK.
     if outcome in {"rejected", "conflict"}:
@@ -53,6 +61,14 @@ def subscribe(client, userdata, flags, reason_code, properties):
 def subscribed(client, userdata, mid, reason_codes, properties):
     if len(reason_codes) != 1 or reason_codes[0].value != 1:
         raise ConnectionError("Broker did not grant QoS 1")
+    if os.getenv("VT_HEALTHCHECK"):
+        Path("/tmp/volttrace-subscribed").touch()
+    print("Subscribed to telemetry at QoS 1", flush=True)
+
+
+def disconnected(client, userdata, flags, reason_code, properties):
+    if os.getenv("VT_HEALTHCHECK"):
+        Path("/tmp/volttrace-subscribed").unlink(missing_ok=True)
 
 
 def main():
@@ -60,18 +76,24 @@ def main():
         mqtt.CallbackAPIVersion.VERSION2, client_id="volttrace-telemetry-v1",
         clean_session=False, manual_ack=True,
     )
-    client.tls_set_context(ssl.create_default_context(cafile=os.getenv("MQTT_CA_FILE")))
-    client.username_pw_set(os.environ["MQTT_USERNAME"], os.environ["MQTT_PASSWORD"])
+    if os.getenv("VT_CREDENTIALS"):
+        client.tls_set_context(tls_context())
+        url = database_url("writer")
+    else:
+        client.tls_set_context(ssl.create_default_context(cafile=os.getenv("MQTT_CA_FILE")))
+        client.username_pw_set(os.environ["MQTT_USERNAME"], os.environ["MQTT_PASSWORD"])
+        url = os.environ["DATABASE_URL"]
     client.on_connect = subscribe
     client.on_subscribe = subscribed
-    engine = postgres_engine(os.environ["DATABASE_URL"])
+    client.on_disconnect = disconnected
+    engine = postgres_engine(url)
     with asyncio.Runner() as runner:
         def handle(connection, userdata, message):
             runner.run(asyncio.wait_for(receive(engine, connection, message), timeout=10))
 
         client.on_message = handle
         try:
-            client.connect(os.environ["MQTT_HOST"], port=8883, keepalive=60)
+            client.connect(os.environ["MQTT_HOST"], port=int(os.getenv("MQTT_PORT", "8883")), keepalive=60)
             client.loop_forever()
         finally:
             client.disconnect()

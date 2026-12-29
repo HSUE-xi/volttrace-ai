@@ -7,6 +7,10 @@ __pycache__/
 .env*
 *.pem
 *.key
+*.password
+*.csr
+*.srl
+infrastructure/runtime/
 data/
 *.db
 node_modules/

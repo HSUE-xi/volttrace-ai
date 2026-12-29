@@ -1,0 +1,55 @@
+#!/bin/sh
+# Run on Linux as an ordinary user with PostgreSQL 16, OpenSSL and Mosquitto on PATH.
+set -eu
+test "$(id -u)" -ne 0
+umask 077
+export TMPDIR="$(mktemp -d)"
+export VT_ROOT="$TMPDIR/secrets" VT_SECRETS="$TMPDIR/secrets/db"
+export VT_PG_HOST=127.0.0.1 VT_PG_PORT=55437 MQTT_HOST=127.0.0.1 MQTT_PORT=58883
+export PGUSER=vt_owner PGHOST="$TMPDIR" PGPORT="$VT_PG_PORT" PGDATABASE=volttrace
+mkdir -p "$VT_ROOT/db" "$VT_ROOT/broker" "$VT_ROOT/reader" "$VT_ROOT/writer"
+sh infrastructure/bootstrap.sh
+sh infrastructure/bootstrap.sh
+initdb -D "$TMPDIR/pg" -U vt_owner -A scram-sha-256 \
+    --pwfile="$VT_SECRETS/owner.password" --locale=C.UTF-8 >/dev/null
+pg_ctl -D "$TMPDIR/pg" -l "$TMPDIR/database.log" \
+    -o "-p $PGPORT -h 127.0.0.1 -k $TMPDIR" -w start
+cleanup() {
+    if test -n "${worker:-}"; then kill -TERM "$worker" 2>/dev/null || true; wait "$worker" || true; fi
+    if test -n "${broker:-}"; then kill -TERM "$broker" 2>/dev/null || true; wait "$broker" || true; fi
+    pg_ctl -D "$TMPDIR/pg" -m fast -w stop
+}
+trap cleanup EXIT
+trap 'exit 1' TERM INT
+export PGPASSWORD="$(cat "$VT_SECRETS/owner.password")"
+createdb volttrace
+for script in infrastructure/postgres/*.sql tests/constraints.sql; do
+    psql -Xq -v ON_ERROR_STOP=1 -f "$script" >/dev/null
+done
+unset PGPASSWORD
+sed -e "s|listener 8883|listener $MQTT_PORT 127.0.0.1|" \
+    -e "s|/run/vt/broker|$VT_ROOT/broker|g" \
+    -e "s|/etc/volttrace|$PWD/infrastructure|" \
+    infrastructure/mosquitto.conf > "$TMPDIR/mosquitto.conf"
+mosquitto -c "$TMPDIR/mosquitto.conf" > "$TMPDIR/broker.log" 2>&1 &
+broker=$!
+sleep 1
+kill -0 "$broker"
+VT_CREDENTIALS="$VT_ROOT/writer" python3 -m backend.integrations.mqtt.consumer \
+    > "$TMPDIR/worker.log" 2>&1 &
+worker=$!
+for i in $(seq 1 80); do
+    if grep -q Subscribed "$TMPDIR/worker.log"; then break; fi
+    kill -0 "$worker"
+    sleep 0.2
+done
+grep -q Subscribed "$TMPDIR/worker.log"
+VT_CREDENTIALS="$VT_ROOT/reader" timeout 75 python3 -m tests.live_flow
+test "$(grep -c 'Discarded telemetry: conflict' "$TMPDIR/worker.log")" -eq 1
+test "$(grep -c 'Discarded telemetry: rejected' "$TMPDIR/worker.log")" -eq 2
+pg_ctl -D "$TMPDIR/pg" -l "$TMPDIR/database.log" -w restart
+export PGPASSWORD="$(cat "$VT_SECRETS/owner.password")"
+test "$(psql -XAtc 'SELECT count(DISTINCT message_id) FROM telemetry')" -eq 100
+test "$(psql -XAtc "SELECT count(*) FROM pg_tables WHERE schemaname='public'")" -eq 18
+unset PGPASSWORD
+echo 'PASS: 18 public tables, approval constraints, 100 unique readings after restart.'

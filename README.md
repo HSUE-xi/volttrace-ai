@@ -18,6 +18,10 @@ uv run --locked python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 
 ## 後端開發
 
+[18 張 PostgreSQL 資料表與 ERD](docs/storage.md) · [Docker Compose 與 MQTT 實測步驟](docs/integration.md)
+
+在已啟動 Linux 容器引擎的環境執行 `docker compose up --build -d --wait consumer`，再執行 `docker compose --profile test run --rm verify`。測試使用獨立的開發資料卷，不對外發布任何連接埠。
+
 請先看[共用契約](docs/contracts.md)與[量測表及測試](docs/storage.md)。獨立 MQTT 收件程序和展示頁分開執行。需先準備 PostgreSQL 的 telemetry 表、受信任的 TLS Broker 及只可訂閱量測的服務帳號。以受控環境提供 DATABASE_URL、MQTT_HOST、MQTT_USERNAME、MQTT_PASSWORD，私有 CA 另設 MQTT_CA_FILE。切勿提交密碼或連線字串。
 
 準備好後以 `uv run --locked python -m backend.integrations.mqtt.consumer` 啟動單一收件程序。使用 TLS 8883、固定 client ID、持久工作階段及 QoS 1。訂閱 `telemetry/+/+`，逐筆確認 topic 和內容相符。拒收 retained、超過 16 KiB、格式錯誤或 ID 衝突的訊息並記錄原因類別。有效資料在交易完成後才 ACK。儲存失敗則退出，需重啟並由 Broker 重送。

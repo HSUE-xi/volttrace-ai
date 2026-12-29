@@ -1,0 +1,5 @@
+user writer
+topic read telemetry/+/+
+
+user reader
+topic write telemetry/HOME-001/+
