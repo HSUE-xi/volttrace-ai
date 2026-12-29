@@ -9,6 +9,7 @@
 !backend/modules/events/rules.yaml
 !shared/
 !shared/contracts.py
+!shared/event_views.py
 !shared/examples/
 !shared/examples/telemetry.json
 !infrastructure/

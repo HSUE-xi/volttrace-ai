@@ -1,5 +1,7 @@
 # VoltTrace AI 電跡追蹤
 
+**隊友先看 [v0.1 串接規格](docs/api-v0.1/README.md)**。使用 `uv run --locked --no-dev python -m uvicorn backend.team_api:app --host 127.0.0.1 --port 8010` 試接 20 條合成資料路由。可直接讀取 [OpenAPI](docs/api-v0.1/openapi.json) 和 [HTTP 範例](docs/api-v0.1/http-examples.json)。下方 8000 是獨立的早期展示頁。
+
 四人居家用電專案的本機串接原型。目標是讓 Agent 自主查證異常，提出有來源的草稿，交由住戶核准後才建立模擬工單。
 
 ## 啟動

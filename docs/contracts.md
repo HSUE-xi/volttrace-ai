@@ -1,6 +1,8 @@
 # 共用資料契約 v0.1
 
-以 [Pydantic 模型](../shared/contracts.py) 為準。保留既有 Telemetry 訊息版本 1.0，v0.1 指整份規格草案。執行 `uv run python -m shared.export` 可取得九個 JSON Schema。各模型獨立使用，跨欄位條件仍需後端驗證。
+第一輪以[介面對照表](api-v0.1/README.md)為準。HTTP 事件查詢使用 [EventRow](../shared/event_views.py)，它在 Event 上增加時間、量測及規則快照。後端修改契約後，在 repo 根目錄執行 `uv run --locked python -m backend.export_team` 和 `uv run --locked python -m pytest -q`，一起檢查輸出的差異。
+
+以 [Pydantic 模型](../shared/contracts.py) 為準。保留既有 Telemetry 訊息版本 1.0，v0.1 指本輪介面基準。執行 `uv run python -m shared.export` 可取得九個 JSON Schema。各模型獨立使用，跨欄位條件仍需後端驗證。
 
 - 模擬器送 [Telemetry](../shared/examples/telemetry.json)，以 message_id 去重。不可附故障答案。Waveform 使用 message_id 指向原量測，只傳相對儲存鍵。
 - Prediction 以 waveform_id 關聯波形，標籤由模型定義。不得將模型分數解讀為根因可信程度。

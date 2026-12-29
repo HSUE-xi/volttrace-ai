@@ -1,0 +1,438 @@
+[
+  {
+    "method": "GET",
+    "path": "/health",
+    "body": null,
+    "status": 200,
+    "response": {
+      "mode": "mock",
+      "site_id": "HOME-001"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/demo/validate",
+    "body": {
+      "site_id": "HOME-001",
+      "asset_id": "CIR-002",
+      "schema_version": "1.0",
+      "message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+      "timestamp": "2027-01-04T10:30:00+08:00",
+      "sequence": 1024,
+      "measurements": {
+        "voltage_v": 110.2,
+        "current_a": 12.5,
+        "active_power_w": 1320.0,
+        "leakage_ma": 0.8,
+        "humidity_pct": 65.0
+      },
+      "source": "simulator"
+    },
+    "status": 200,
+    "response": {
+      "message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+      "topic": "telemetry/HOME-001/CIR-002"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/sites",
+    "body": null,
+    "status": 200,
+    "response": [
+      {
+        "site_id": "HOME-001",
+        "name": "示範住宅"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/assets",
+    "body": null,
+    "status": 200,
+    "response": [
+      {
+        "site_id": "HOME-001",
+        "asset_id": "CIR-001",
+        "area": "客廳",
+        "rated_current_a": 20.0
+      },
+      {
+        "site_id": "HOME-001",
+        "asset_id": "CIR-002",
+        "area": "廚房",
+        "rated_current_a": 10.0
+      },
+      {
+        "site_id": "HOME-001",
+        "asset_id": "CIR-003",
+        "area": "浴室",
+        "rated_current_a": 20.0
+      },
+      {
+        "site_id": "HOME-001",
+        "asset_id": "CIR-004",
+        "area": "臥室",
+        "rated_current_a": 20.0
+      },
+      {
+        "site_id": "HOME-001",
+        "asset_id": "CIR-005",
+        "area": "陽台",
+        "rated_current_a": 20.0
+      },
+      {
+        "site_id": "HOME-001",
+        "asset_id": "CIR-006",
+        "area": "書房",
+        "rated_current_a": 20.0
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/assets/CIR-002",
+    "body": null,
+    "status": 200,
+    "response": {
+      "site_id": "HOME-001",
+      "asset_id": "CIR-002",
+      "area": "廚房",
+      "rated_current_a": 10.0
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/assets/CIR-002/history",
+    "body": null,
+    "status": 200,
+    "response": [
+      {
+        "site_id": "HOME-001",
+        "asset_id": "CIR-002",
+        "schema_version": "1.0",
+        "message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+        "timestamp": "2027-01-04T10:30:00+08:00",
+        "sequence": 1024,
+        "measurements": {
+          "voltage_v": 110.2,
+          "current_a": 12.5,
+          "active_power_w": 1320.0,
+          "leakage_ma": 0.8,
+          "humidity_pct": 65.0
+        },
+        "source": "simulator"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/assets/CIR-002/latest",
+    "body": null,
+    "status": 200,
+    "response": {
+      "site_id": "HOME-001",
+      "asset_id": "CIR-002",
+      "schema_version": "1.0",
+      "message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+      "timestamp": "2027-01-04T10:30:00+08:00",
+      "sequence": 1024,
+      "measurements": {
+        "voltage_v": 110.2,
+        "current_a": 12.5,
+        "active_power_w": 1320.0,
+        "leakage_ma": 0.8,
+        "humidity_pct": 65.0
+      },
+      "source": "simulator"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/assets/CIR-002/appliances",
+    "body": null,
+    "status": 200,
+    "response": [
+      {
+        "appliance_id": "APP-001",
+        "name": "微波爐",
+        "running": null
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/events",
+    "body": null,
+    "status": 200,
+    "response": [
+      {
+        "site_id": "HOME-001",
+        "asset_id": "CIR-002",
+        "event_id": "EVT-001",
+        "fault_type": "overload",
+        "condition_status": "active",
+        "workflow_status": "pending_approval",
+        "evidence_ids": [
+          "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+        ],
+        "draft_version": 1,
+        "summary": "模擬案例：廚房疑似負載異常，尚缺連續量測及個別電器紀錄。",
+        "started_at": "2027-01-04T10:29:57+08:00",
+        "opened_at": "2027-01-04T10:30:00+08:00",
+        "last_at": "2027-01-04T10:30:00+08:00",
+        "recovered_at": null,
+        "observation_count": 1,
+        "peak_value": 1.25,
+        "rule_snapshot": {
+          "id": "overload",
+          "metric": "current_ratio",
+          "above": 1.1,
+          "hold_seconds": 3,
+          "recover_below": 0.95,
+          "recovery_seconds": 2,
+          "max_gap_seconds": 2,
+          "rated_current_a": 10
+        },
+        "trigger_message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+        "last_message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/events/EVT-001",
+    "body": null,
+    "status": 200,
+    "response": {
+      "site_id": "HOME-001",
+      "asset_id": "CIR-002",
+      "event_id": "EVT-001",
+      "fault_type": "overload",
+      "condition_status": "active",
+      "workflow_status": "pending_approval",
+      "evidence_ids": [
+        "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+      ],
+      "draft_version": 1,
+      "summary": "模擬案例：廚房疑似負載異常，尚缺連續量測及個別電器紀錄。",
+      "started_at": "2027-01-04T10:29:57+08:00",
+      "opened_at": "2027-01-04T10:30:00+08:00",
+      "last_at": "2027-01-04T10:30:00+08:00",
+      "recovered_at": null,
+      "observation_count": 1,
+      "peak_value": 1.25,
+      "rule_snapshot": {
+        "id": "overload",
+        "metric": "current_ratio",
+        "above": 1.1,
+        "hold_seconds": 3,
+        "recover_below": 0.95,
+        "recovery_seconds": 2,
+        "max_gap_seconds": 2,
+        "rated_current_a": 10
+      },
+      "trigger_message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+      "last_message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/events/EVT-001/history",
+    "body": null,
+    "status": 200,
+    "response": [
+      {
+        "action": "condition:active",
+        "recorded_at": "2027-01-04T10:30:00+08:00"
+      },
+      {
+        "action": "workflow:detected",
+        "recorded_at": "2027-01-04T10:30:01+08:00"
+      },
+      {
+        "action": "workflow:analyzing",
+        "recorded_at": "2027-01-04T10:30:02+08:00"
+      },
+      {
+        "action": "workflow:investigating",
+        "recorded_at": "2027-01-04T10:30:03+08:00"
+      },
+      {
+        "action": "workflow:pending_approval",
+        "recorded_at": "2027-01-04T10:30:04+08:00"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/events/EVT-001/investigations",
+    "body": null,
+    "status": 200,
+    "response": [
+      {
+        "investigation_id": "INV-001",
+        "event_id": "EVT-001",
+        "status": "completed",
+        "tools_used": [
+          "get_history"
+        ]
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/events/EVT-001/evidence",
+    "body": null,
+    "status": 200,
+    "response": [
+      {
+        "investigation_id": "INV-001",
+        "evidence_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+        "source_type": "telemetry",
+        "source_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+        "observed_at": "2027-01-04T10:30:00+08:00",
+        "observation": "量測電流 12.5 A"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/events/EVT-001/drafts",
+    "body": null,
+    "status": 200,
+    "response": [
+      {
+        "investigation_id": "INV-001",
+        "draft_version": 1,
+        "summary": "模擬案例：廚房疑似負載異常，尚缺連續量測及個別電器紀錄。",
+        "evidence_ids": [
+          "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+        ],
+        "conflicting_ids": [],
+        "missing": [
+          "連續量測",
+          "個別電器紀錄"
+        ],
+        "sufficiency": "low"
+      }
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/drafts",
+    "body": {
+      "investigation_id": "INV-001",
+      "draft_version": 1,
+      "summary": "模擬案例：廚房疑似負載異常，尚缺連續量測及個別電器紀錄。",
+      "evidence_ids": [
+        "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+      ],
+      "sufficiency": "low",
+      "missing": [
+        "連續量測",
+        "個別電器紀錄"
+      ]
+    },
+    "status": 201,
+    "response": {
+      "investigation_id": "INV-001",
+      "draft_version": 1,
+      "summary": "模擬案例：廚房疑似負載異常，尚缺連續量測及個別電器紀錄。",
+      "evidence_ids": [
+        "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+      ],
+      "conflicting_ids": [],
+      "missing": [
+        "連續量測",
+        "個別電器紀錄"
+      ],
+      "sufficiency": "low"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/events/EVT-001/approvals",
+    "body": {
+      "draft_version": 1
+    },
+    "status": 200,
+    "response": {
+      "approval_id": "APR-001",
+      "event_id": "EVT-001",
+      "draft_version": 1,
+      "decision": "approve",
+      "reason": null
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/events/EVT-001/rejections",
+    "body": {
+      "draft_version": 1,
+      "reason": "請補充歷史量測"
+    },
+    "status": 200,
+    "response": {
+      "approval_id": "APR-002",
+      "event_id": "EVT-001",
+      "draft_version": 1,
+      "decision": "reject",
+      "reason": "請補充歷史量測"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/work-orders",
+    "body": null,
+    "status": 200,
+    "response": [
+      {
+        "work_order_id": "WO-001",
+        "approval_id": "APR-001",
+        "status": "created"
+      }
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/predict",
+    "body": {
+      "waveform_id": "WF-001",
+      "site_id": "HOME-001",
+      "asset_id": "CIR-002",
+      "message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+      "sample_rate_hz": 16000,
+      "duration_ms": 500,
+      "storage_key": "HOME-001/2027-01-04/WF-001.npz"
+    },
+    "status": 200,
+    "response": {
+      "waveform_id": "WF-001",
+      "model_name": "waveform_demo",
+      "model_version": "0.1",
+      "predictions": {
+        "normal": 0.95,
+        "arc": 0.05
+      },
+      "data_quality": "valid",
+      "inference_time_ms": 20.0
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/investigate",
+    "body": {
+      "event_id": "EVT-001",
+      "investigation_id": "INV-001"
+    },
+    "status": 202,
+    "response": {
+      "investigation_id": "INV-001",
+      "event_id": "EVT-001",
+      "status": "running",
+      "tools_used": []
+    }
+  }
+]

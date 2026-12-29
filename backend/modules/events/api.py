@@ -1,34 +1,15 @@
 """Read-only event API for a single locally configured demo site."""
 import os
 from contextlib import asynccontextmanager
-from datetime import datetime
 from typing import Literal
-from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel
 from sqlalchemy import text
 
 from backend.modules.telemetry.store import postgres_engine
 from infrastructure.runtime import database_url
-from shared.contracts import Event, Id
-
-
-class EventRow(Event):
-    started_at: datetime | None
-    opened_at: datetime
-    last_at: datetime | None
-    recovered_at: datetime | None
-    observation_count: int
-    peak_value: float | None
-    rule_snapshot: dict | None
-    trigger_message_id: UUID | None
-    last_message_id: UUID | None
-
-
-class Change(BaseModel):
-    action: str
-    recorded_at: datetime
+from shared.contracts import Id
+from shared.event_views import Change, EventRow
 
 
 COLUMNS = """event_id, site_id, asset_id, fault_type, condition_status, workflow_status,

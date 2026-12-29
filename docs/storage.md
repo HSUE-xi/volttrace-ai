@@ -1,6 +1,6 @@
 # PostgreSQL 16 資料表與 ERD
 
-[建表 SQL](../infrastructure/postgres/01-schema.sql) 是 18 張表的定義來源，僅用於新建的開發資料庫。另附[示範資料](../infrastructure/postgres/02-demo.sql)及[收件與驗證角色](../infrastructure/postgres/03-access.sql)。SQLAlchemy 的 Reading 是收件端使用的欄位子集，請勿以 ORM create_all 取代完整初始化。
+全新開發資料庫依檔名執行 [18 張基礎表](../infrastructure/postgres/01-schema.sql)、[示範資料](../infrastructure/postgres/02-demo.sql)、[測試角色](../infrastructure/postgres/03-access.sql)、[事件規則與狀態機](../infrastructure/postgres/04-events.sql)，共 19 張表。Reading 只是部分欄位，請勿用 ORM create_all 取代完整初始化。舊資料卷不會自動更新。未經授權不套用到既有資料庫。
 
 ## 住宅、量測及診斷
 
@@ -13,6 +13,16 @@ erDiagram
     SITES ||--o{ ASSETS : contains
     ASSETS ||--o{ APPLIANCES : supplies
     ASSETS ||--o{ TELEMETRY : measures
+    ASSETS ||--o{ RULE_PROGRESS : tracks
+    RULE_PROGRESS {
+        varchar site_id PK,FK
+        varchar asset_id PK,FK
+        text fault_type PK
+        timestamptz last_at
+        timestamptz candidate_at
+        text parameters
+    }
+    TELEMETRY o|--o{ EVENTS : triggers
     TELEMETRY ||--o{ WAVEFORMS : captures
     WAVEFORMS ||--o{ PREDICTIONS : classifies
     ASSETS ||--o{ EVENTS : triggers

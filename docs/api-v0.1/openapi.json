@@ -1,0 +1,2214 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "VoltTrace AI · API v0.1 · Mock",
+    "description": "Local synthetic examples only. All POSTs are independent previews. Only 'Event queries' also exist on the PostgreSQL reader.",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8010",
+      "description": "Local mock only"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Mock"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                },
+                "example": {
+                  "mode": "mock",
+                  "site_id": "HOME-001"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/demo/validate": {
+      "post": {
+        "tags": [
+          "Mock"
+        ],
+        "summary": "Validate",
+        "operationId": "validate_demo_validate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Telemetry"
+              },
+              "example": {
+                "site_id": "HOME-001",
+                "asset_id": "CIR-002",
+                "schema_version": "1.0",
+                "message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+                "timestamp": "2027-01-04T10:30:00+08:00",
+                "sequence": 1024,
+                "measurements": {
+                  "voltage_v": 110.2,
+                  "current_a": 12.5,
+                  "active_power_w": 1320.0,
+                  "leakage_ma": 0.8,
+                  "humidity_pct": 65.0
+                },
+                "source": "simulator"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Validation"
+                },
+                "example": {
+                  "message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+                  "topic": "telemetry/HOME-001/CIR-002"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/api/v1/sites": {
+      "get": {
+        "tags": [
+          "Asset fixtures"
+        ],
+        "summary": "Sites",
+        "operationId": "sites_api_v1_sites_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Site"
+                  },
+                  "type": "array",
+                  "title": "Response Sites Api V1 Sites Get"
+                },
+                "example": [
+                  {
+                    "site_id": "HOME-001",
+                    "name": "示範住宅"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/api/v1/assets": {
+      "get": {
+        "tags": [
+          "Asset fixtures"
+        ],
+        "summary": "Assets",
+        "operationId": "assets_api_v1_assets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Asset"
+                  },
+                  "type": "array",
+                  "title": "Response Assets Api V1 Assets Get"
+                },
+                "example": [
+                  {
+                    "site_id": "HOME-001",
+                    "asset_id": "CIR-001",
+                    "area": "客廳",
+                    "rated_current_a": 20.0
+                  },
+                  {
+                    "site_id": "HOME-001",
+                    "asset_id": "CIR-002",
+                    "area": "廚房",
+                    "rated_current_a": 10.0
+                  },
+                  {
+                    "site_id": "HOME-001",
+                    "asset_id": "CIR-003",
+                    "area": "浴室",
+                    "rated_current_a": 20.0
+                  },
+                  {
+                    "site_id": "HOME-001",
+                    "asset_id": "CIR-004",
+                    "area": "臥室",
+                    "rated_current_a": 20.0
+                  },
+                  {
+                    "site_id": "HOME-001",
+                    "asset_id": "CIR-005",
+                    "area": "陽台",
+                    "rated_current_a": 20.0
+                  },
+                  {
+                    "site_id": "HOME-001",
+                    "asset_id": "CIR-006",
+                    "area": "書房",
+                    "rated_current_a": 20.0
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/api/v1/assets/{asset_id}": {
+      "get": {
+        "tags": [
+          "Asset fixtures"
+        ],
+        "summary": "Asset",
+        "operationId": "asset_api_v1_assets__asset_id__get",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "title": "Asset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Asset"
+                },
+                "example": {
+                  "site_id": "HOME-001",
+                  "asset_id": "CIR-002",
+                  "area": "廚房",
+                  "rated_current_a": 10.0
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown fixture ID"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/api/v1/assets/{asset_id}/history": {
+      "get": {
+        "tags": [
+          "Asset fixtures"
+        ],
+        "summary": "History",
+        "operationId": "history_api_v1_assets__asset_id__history_get",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "title": "Asset Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Telemetry"
+                  },
+                  "title": "Response History Api V1 Assets  Asset Id  History Get"
+                },
+                "example": [
+                  {
+                    "site_id": "HOME-001",
+                    "asset_id": "CIR-002",
+                    "schema_version": "1.0",
+                    "message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+                    "timestamp": "2027-01-04T10:30:00+08:00",
+                    "sequence": 1024,
+                    "measurements": {
+                      "voltage_v": 110.2,
+                      "current_a": 12.5,
+                      "active_power_w": 1320.0,
+                      "leakage_ma": 0.8,
+                      "humidity_pct": 65.0
+                    },
+                    "source": "simulator"
+                  }
+                ]
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown fixture ID"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/api/v1/assets/{asset_id}/latest": {
+      "get": {
+        "tags": [
+          "Asset fixtures"
+        ],
+        "summary": "Latest",
+        "operationId": "latest_api_v1_assets__asset_id__latest_get",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "title": "Asset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Telemetry"
+                },
+                "example": {
+                  "site_id": "HOME-001",
+                  "asset_id": "CIR-002",
+                  "schema_version": "1.0",
+                  "message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+                  "timestamp": "2027-01-04T10:30:00+08:00",
+                  "sequence": 1024,
+                  "measurements": {
+                    "voltage_v": 110.2,
+                    "current_a": 12.5,
+                    "active_power_w": 1320.0,
+                    "leakage_ma": 0.8,
+                    "humidity_pct": 65.0
+                  },
+                  "source": "simulator"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown fixture ID"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/api/v1/assets/{asset_id}/appliances": {
+      "get": {
+        "tags": [
+          "Asset fixtures"
+        ],
+        "summary": "Appliances",
+        "operationId": "appliances_api_v1_assets__asset_id__appliances_get",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "title": "Asset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Appliance"
+                  },
+                  "title": "Response Appliances Api V1 Assets  Asset Id  Appliances Get"
+                },
+                "example": [
+                  {
+                    "appliance_id": "APP-001",
+                    "name": "微波爐",
+                    "running": null
+                  }
+                ]
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown fixture ID"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/api/v1/events": {
+      "get": {
+        "tags": [
+          "Event queries"
+        ],
+        "summary": "Events",
+        "operationId": "events_api_v1_events_get",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Asset Id"
+            }
+          },
+          {
+            "name": "fault_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fault Type"
+            }
+          },
+          {
+            "name": "condition_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "recovered"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Condition Status"
+            }
+          },
+          {
+            "name": "workflow_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workflow Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventRow"
+                  },
+                  "title": "Response Events Api V1 Events Get"
+                },
+                "example": [
+                  {
+                    "site_id": "HOME-001",
+                    "asset_id": "CIR-002",
+                    "event_id": "EVT-001",
+                    "fault_type": "overload",
+                    "condition_status": "active",
+                    "workflow_status": "pending_approval",
+                    "evidence_ids": [
+                      "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+                    ],
+                    "draft_version": 1,
+                    "summary": "模擬案例：廚房疑似負載異常，尚缺連續量測及個別電器紀錄。",
+                    "started_at": "2027-01-04T10:29:57+08:00",
+                    "opened_at": "2027-01-04T10:30:00+08:00",
+                    "last_at": "2027-01-04T10:30:00+08:00",
+                    "recovered_at": null,
+                    "observation_count": 1,
+                    "peak_value": 1.25,
+                    "rule_snapshot": {
+                      "id": "overload",
+                      "metric": "current_ratio",
+                      "above": 1.1,
+                      "hold_seconds": 3,
+                      "recover_below": 0.95,
+                      "recovery_seconds": 2,
+                      "max_gap_seconds": 2,
+                      "rated_current_a": 10
+                    },
+                    "trigger_message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+                    "last_message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+                  }
+                ]
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-and-reader"
+      }
+    },
+    "/api/v1/events/{event_id}": {
+      "get": {
+        "tags": [
+          "Event queries"
+        ],
+        "summary": "Detail",
+        "operationId": "detail_api_v1_events__event_id__get",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventRow"
+                },
+                "example": {
+                  "site_id": "HOME-001",
+                  "asset_id": "CIR-002",
+                  "event_id": "EVT-001",
+                  "fault_type": "overload",
+                  "condition_status": "active",
+                  "workflow_status": "pending_approval",
+                  "evidence_ids": [
+                    "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+                  ],
+                  "draft_version": 1,
+                  "summary": "模擬案例：廚房疑似負載異常，尚缺連續量測及個別電器紀錄。",
+                  "started_at": "2027-01-04T10:29:57+08:00",
+                  "opened_at": "2027-01-04T10:30:00+08:00",
+                  "last_at": "2027-01-04T10:30:00+08:00",
+                  "recovered_at": null,
+                  "observation_count": 1,
+                  "peak_value": 1.25,
+                  "rule_snapshot": {
+                    "id": "overload",
+                    "metric": "current_ratio",
+                    "above": 1.1,
+                    "hold_seconds": 3,
+                    "recover_below": 0.95,
+                    "recovery_seconds": 2,
+                    "max_gap_seconds": 2,
+                    "rated_current_a": 10
+                  },
+                  "trigger_message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+                  "last_message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown fixture ID"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-and-reader"
+      }
+    },
+    "/api/v1/events/{event_id}/history": {
+      "get": {
+        "tags": [
+          "Event queries"
+        ],
+        "summary": "Changes",
+        "operationId": "changes_api_v1_events__event_id__history_get",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Change"
+                  },
+                  "title": "Response Changes Api V1 Events  Event Id  History Get"
+                },
+                "example": [
+                  {
+                    "action": "condition:active",
+                    "recorded_at": "2027-01-04T10:30:00+08:00"
+                  },
+                  {
+                    "action": "workflow:detected",
+                    "recorded_at": "2027-01-04T10:30:01+08:00"
+                  },
+                  {
+                    "action": "workflow:analyzing",
+                    "recorded_at": "2027-01-04T10:30:02+08:00"
+                  },
+                  {
+                    "action": "workflow:investigating",
+                    "recorded_at": "2027-01-04T10:30:03+08:00"
+                  },
+                  {
+                    "action": "workflow:pending_approval",
+                    "recorded_at": "2027-01-04T10:30:04+08:00"
+                  }
+                ]
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown fixture ID"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-and-reader"
+      }
+    },
+    "/api/v1/events/{event_id}/investigations": {
+      "get": {
+        "tags": [
+          "Investigation fixtures"
+        ],
+        "summary": "Investigations",
+        "operationId": "investigations_api_v1_events__event_id__investigations_get",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Investigation"
+                  },
+                  "title": "Response Investigations Api V1 Events  Event Id  Investigations Get"
+                },
+                "example": [
+                  {
+                    "investigation_id": "INV-001",
+                    "event_id": "EVT-001",
+                    "status": "completed",
+                    "tools_used": [
+                      "get_history"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown fixture ID"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/api/v1/events/{event_id}/evidence": {
+      "get": {
+        "tags": [
+          "Investigation fixtures"
+        ],
+        "summary": "Evidence",
+        "operationId": "evidence_api_v1_events__event_id__evidence_get",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Evidence"
+                  },
+                  "title": "Response Evidence Api V1 Events  Event Id  Evidence Get"
+                },
+                "example": [
+                  {
+                    "investigation_id": "INV-001",
+                    "evidence_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+                    "source_type": "telemetry",
+                    "source_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+                    "observed_at": "2027-01-04T10:30:00+08:00",
+                    "observation": "量測電流 12.5 A"
+                  }
+                ]
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown fixture ID"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/api/v1/events/{event_id}/drafts": {
+      "get": {
+        "tags": [
+          "Investigation fixtures"
+        ],
+        "summary": "Drafts",
+        "operationId": "drafts_api_v1_events__event_id__drafts_get",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Draft"
+                  },
+                  "title": "Response Drafts Api V1 Events  Event Id  Drafts Get"
+                },
+                "example": [
+                  {
+                    "investigation_id": "INV-001",
+                    "draft_version": 1,
+                    "summary": "模擬案例：廚房疑似負載異常，尚缺連續量測及個別電器紀錄。",
+                    "evidence_ids": [
+                      "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+                    ],
+                    "conflicting_ids": [],
+                    "missing": [
+                      "連續量測",
+                      "個別電器紀錄"
+                    ],
+                    "sufficiency": "low"
+                  }
+                ]
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown fixture ID"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/api/v1/drafts": {
+      "post": {
+        "tags": [
+          "Investigation fixtures"
+        ],
+        "summary": "Submit Draft",
+        "operationId": "submit_draft_api_v1_drafts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Draft"
+              },
+              "example": {
+                "investigation_id": "INV-001",
+                "draft_version": 1,
+                "summary": "模擬案例：廚房疑似負載異常，尚缺連續量測及個別電器紀錄。",
+                "evidence_ids": [
+                  "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+                ],
+                "sufficiency": "low",
+                "missing": [
+                  "連續量測",
+                  "個別電器紀錄"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                },
+                "example": {
+                  "investigation_id": "INV-001",
+                  "draft_version": 1,
+                  "summary": "模擬案例：廚房疑似負載異常，尚缺連續量測及個別電器紀錄。",
+                  "evidence_ids": [
+                    "b74404ac-d459-4d71-a702-6c9389ef8ef1"
+                  ],
+                  "conflicting_ids": [],
+                  "missing": [
+                    "連續量測",
+                    "個別電器紀錄"
+                  ],
+                  "sufficiency": "low"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown fixture ID"
+          },
+          "409": {
+            "description": "Stale draft or invalid reference"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/api/v1/events/{event_id}/approvals": {
+      "post": {
+        "tags": [
+          "Decision previews"
+        ],
+        "summary": "Approve",
+        "operationId": "approve_api_v1_events__event_id__approvals_post",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveRequest"
+              },
+              "example": {
+                "draft_version": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Approval"
+                },
+                "example": {
+                  "approval_id": "APR-001",
+                  "event_id": "EVT-001",
+                  "draft_version": 1,
+                  "decision": "approve",
+                  "reason": null
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown fixture ID"
+          },
+          "409": {
+            "description": "Stale draft or invalid reference"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/api/v1/events/{event_id}/rejections": {
+      "post": {
+        "tags": [
+          "Decision previews"
+        ],
+        "summary": "Reject",
+        "operationId": "reject_api_v1_events__event_id__rejections_post",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectRequest"
+              },
+              "example": {
+                "draft_version": 1,
+                "reason": "請補充歷史量測"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Approval"
+                },
+                "example": {
+                  "approval_id": "APR-002",
+                  "event_id": "EVT-001",
+                  "draft_version": 1,
+                  "decision": "reject",
+                  "reason": "請補充歷史量測"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown fixture ID"
+          },
+          "409": {
+            "description": "Stale draft or invalid reference"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/api/v1/work-orders": {
+      "get": {
+        "tags": [
+          "Decision previews"
+        ],
+        "summary": "Orders",
+        "operationId": "orders_api_v1_work_orders_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkOrder"
+                  },
+                  "type": "array",
+                  "title": "Response Orders Api V1 Work Orders Get"
+                },
+                "example": [
+                  {
+                    "work_order_id": "WO-001",
+                    "approval_id": "APR-001",
+                    "status": "created"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/predict": {
+      "post": {
+        "tags": [
+          "Service contract previews"
+        ],
+        "summary": "Predict",
+        "operationId": "predict_predict_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Waveform"
+              },
+              "example": {
+                "waveform_id": "WF-001",
+                "site_id": "HOME-001",
+                "asset_id": "CIR-002",
+                "message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+                "sample_rate_hz": 16000,
+                "duration_ms": 500,
+                "storage_key": "HOME-001/2027-01-04/WF-001.npz"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prediction"
+                },
+                "example": {
+                  "waveform_id": "WF-001",
+                  "model_name": "waveform_demo",
+                  "model_version": "0.1",
+                  "predictions": {
+                    "normal": 0.95,
+                    "arc": 0.05
+                  },
+                  "data_quality": "valid",
+                  "inference_time_ms": 20.0
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown fixture ID"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    },
+    "/investigate": {
+      "post": {
+        "tags": [
+          "Service contract previews"
+        ],
+        "summary": "Investigate",
+        "operationId": "investigate_investigate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvestigationRequest"
+              },
+              "example": {
+                "event_id": "EVT-001",
+                "investigation_id": "INV-001"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Investigation"
+                },
+                "example": {
+                  "investigation_id": "INV-001",
+                  "event_id": "EVT-001",
+                  "status": "running",
+                  "tools_used": []
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown fixture ID"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-volttrace-mode": "mock-only"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Appliance": {
+        "properties": {
+          "appliance_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Appliance Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "running": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Running"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "appliance_id",
+          "name",
+          "running"
+        ],
+        "title": "Appliance"
+      },
+      "Approval": {
+        "properties": {
+          "approval_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Approval Id"
+          },
+          "event_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Event Id"
+          },
+          "draft_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Draft Version"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Decision"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "approval_id",
+          "event_id",
+          "draft_version",
+          "decision"
+        ],
+        "title": "Approval"
+      },
+      "ApproveRequest": {
+        "properties": {
+          "draft_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Draft Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_version"
+        ],
+        "title": "ApproveRequest"
+      },
+      "Asset": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Site Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Asset Id"
+          },
+          "area": {
+            "type": "string",
+            "title": "Area"
+          },
+          "rated_current_a": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rated Current A"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "site_id",
+          "asset_id",
+          "area",
+          "rated_current_a"
+        ],
+        "title": "Asset"
+      },
+      "Change": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "recorded_at"
+        ],
+        "title": "Change"
+      },
+      "Draft": {
+        "properties": {
+          "investigation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Investigation Id"
+          },
+          "draft_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Draft Version"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Summary"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Evidence Ids"
+          },
+          "conflicting_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "type": "array",
+            "title": "Conflicting Ids"
+          },
+          "missing": {
+            "items": {
+              "type": "string",
+              "maxLength": 2000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "sufficiency": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "unknown"
+            ],
+            "title": "Sufficiency"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "investigation_id",
+          "draft_version",
+          "summary",
+          "evidence_ids",
+          "sufficiency"
+        ],
+        "title": "Draft"
+      },
+      "EventRow": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Site Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Asset Id"
+          },
+          "event_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Event Id"
+          },
+          "fault_type": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Fault Type"
+          },
+          "condition_status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "recovered"
+            ],
+            "title": "Condition Status"
+          },
+          "workflow_status": {
+            "type": "string",
+            "enum": [
+              "detected",
+              "analyzing",
+              "investigating",
+              "review_required",
+              "pending_approval",
+              "approved",
+              "rejected",
+              "notifying",
+              "notified",
+              "failed",
+              "closed"
+            ],
+            "title": "Workflow Status"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "type": "array",
+            "title": "Evidence Ids"
+          },
+          "draft_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Version"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "opened_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Opened At"
+          },
+          "last_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last At"
+          },
+          "recovered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovered At"
+          },
+          "observation_count": {
+            "type": "integer",
+            "title": "Observation Count"
+          },
+          "peak_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Value"
+          },
+          "rule_snapshot": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Snapshot"
+          },
+          "trigger_message_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trigger Message Id"
+          },
+          "last_message_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Message Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "site_id",
+          "asset_id",
+          "event_id",
+          "fault_type",
+          "condition_status",
+          "workflow_status",
+          "started_at",
+          "opened_at",
+          "last_at",
+          "recovered_at",
+          "observation_count",
+          "peak_value",
+          "rule_snapshot",
+          "trigger_message_id",
+          "last_message_id"
+        ],
+        "title": "EventRow"
+      },
+      "Evidence": {
+        "properties": {
+          "investigation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Investigation Id"
+          },
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Evidence Id"
+          },
+          "source_type": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Source Type"
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Source Id"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "observation": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Observation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "investigation_id",
+          "evidence_id",
+          "source_type",
+          "source_id",
+          "observed_at",
+          "observation"
+        ],
+        "title": "Evidence"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Investigation": {
+        "properties": {
+          "investigation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Investigation Id"
+          },
+          "event_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Event Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "completed",
+              "failed",
+              "review_required"
+            ],
+            "title": "Status"
+          },
+          "tools_used": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "type": "array",
+            "title": "Tools Used"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "investigation_id",
+          "event_id",
+          "status",
+          "tools_used"
+        ],
+        "title": "Investigation"
+      },
+      "InvestigationRequest": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Event Id"
+          },
+          "investigation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Investigation Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "investigation_id"
+        ],
+        "title": "InvestigationRequest"
+      },
+      "Measurements": {
+        "properties": {
+          "voltage_v": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Voltage V"
+          },
+          "current_a": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Current A"
+          },
+          "active_power_w": {
+            "type": "number",
+            "title": "Active Power W"
+          },
+          "leakage_ma": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Leakage Ma"
+          },
+          "humidity_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Humidity Pct"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "voltage_v",
+          "current_a",
+          "active_power_w",
+          "leakage_ma",
+          "humidity_pct"
+        ],
+        "title": "Measurements"
+      },
+      "Prediction": {
+        "properties": {
+          "waveform_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Waveform Id"
+          },
+          "model_name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Model Name"
+          },
+          "model_version": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Model Version"
+          },
+          "predictions": {
+            "patternProperties": {
+              "^[A-Za-z0-9_-]{1,64}$": {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              }
+            },
+            "type": "object",
+            "minProperties": 1,
+            "title": "Predictions"
+          },
+          "data_quality": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "degraded"
+            ],
+            "title": "Data Quality"
+          },
+          "inference_time_ms": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Inference Time Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "waveform_id",
+          "model_name",
+          "model_version",
+          "predictions",
+          "data_quality",
+          "inference_time_ms"
+        ],
+        "title": "Prediction"
+      },
+      "RejectRequest": {
+        "properties": {
+          "draft_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Draft Version"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_version",
+          "reason"
+        ],
+        "title": "RejectRequest"
+      },
+      "Site": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Site Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "site_id",
+          "name"
+        ],
+        "title": "Site"
+      },
+      "Telemetry": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Site Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Asset Id"
+          },
+          "schema_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schema Version"
+          },
+          "message_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Message Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sequence"
+          },
+          "measurements": {
+            "$ref": "#/components/schemas/Measurements"
+          },
+          "source": {
+            "type": "string",
+            "const": "simulator",
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "site_id",
+          "asset_id",
+          "schema_version",
+          "message_id",
+          "timestamp",
+          "sequence",
+          "measurements",
+          "source"
+        ],
+        "title": "Telemetry"
+      },
+      "Validation": {
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Message Id"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message_id",
+          "topic"
+        ],
+        "title": "Validation"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Waveform": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Site Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Asset Id"
+          },
+          "waveform_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Waveform Id"
+          },
+          "message_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Message Id"
+          },
+          "sample_rate_hz": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Sample Rate Hz"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Duration Ms"
+          },
+          "storage_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.npz$",
+            "title": "Storage Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "site_id",
+          "asset_id",
+          "waveform_id",
+          "message_id",
+          "sample_rate_hz",
+          "duration_ms",
+          "storage_key"
+        ],
+        "title": "Waveform"
+      },
+      "WorkOrder": {
+        "properties": {
+          "work_order_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Work Order Id"
+          },
+          "approval_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Approval Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "created",
+              "accepted",
+              "in_progress",
+              "completed",
+              "closed"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "work_order_id",
+          "approval_id",
+          "status"
+        ],
+        "title": "WorkOrder"
+      }
+    }
+  }
+}
