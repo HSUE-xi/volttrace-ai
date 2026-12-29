@@ -5,6 +5,8 @@
 !backend/
 !backend/integrations/mqtt/consumer.py
 !backend/modules/telemetry/store.py
+!backend/modules/events/*.py
+!backend/modules/events/rules.yaml
 !shared/
 !shared/contracts.py
 !shared/examples/

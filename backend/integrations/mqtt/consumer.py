@@ -13,12 +13,14 @@ from sqlalchemy.exc import IntegrityError
 from backend.modules.telemetry.store import MessageConflict, postgres_engine, save
 from shared.contracts import Telemetry
 from infrastructure.runtime import database_url, tls_context
+from backend.modules.events.rules import Policy, load_policy
 
 log = logging.getLogger(__name__)
 TOPIC = "telemetry/+/+"
 
 
-async def receive(engine: AsyncEngine, client: mqtt.Client, msg: mqtt.MQTTMessage) -> str:
+async def receive(engine: AsyncEngine, client: mqtt.Client, msg: mqtt.MQTTMessage,
+                  policy: Policy | None = None) -> str:
     if msg.qos != 1:
         log.warning("Ignored unsupported delivery level")
         return "unsupported"
@@ -30,7 +32,7 @@ async def receive(engine: AsyncEngine, client: mqtt.Client, msg: mqtt.MQTTMessag
             if msg.topic != reading.topic:
                 outcome = "rejected"
             else:
-                written = await save(engine, reading)
+                written = await save(engine, reading, policy)
                 outcome = "stored" if written else "duplicate"
     except ValidationError:
         outcome = "rejected"
@@ -72,6 +74,7 @@ def disconnected(client, userdata, flags, reason_code, properties):
 
 
 def main():
+    policy = load_policy()
     client = mqtt.Client(
         mqtt.CallbackAPIVersion.VERSION2, client_id="volttrace-telemetry-v1",
         clean_session=False, manual_ack=True,
@@ -89,7 +92,7 @@ def main():
     engine = postgres_engine(url)
     with asyncio.Runner() as runner:
         def handle(connection, userdata, message):
-            runner.run(asyncio.wait_for(receive(engine, connection, message), timeout=10))
+            runner.run(asyncio.wait_for(receive(engine, connection, message, policy), timeout=10))
 
         client.on_message = handle
         try:

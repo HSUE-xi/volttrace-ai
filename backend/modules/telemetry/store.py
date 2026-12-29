@@ -9,6 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from shared.contracts import Telemetry
+from backend.modules.events.projector import project
+from backend.modules.events.rules import Policy
 
 
 class Base(DeclarativeBase):
@@ -48,10 +50,12 @@ def insert_once(item: Telemetry, dialect: str):
     )
 
 
-async def save(engine: AsyncEngine, item: Telemetry) -> bool:
+async def save(engine: AsyncEngine, item: Telemetry, policy: Policy | None = None) -> bool:
     async with engine.begin() as conn:
         result = await conn.execute(insert_once(item, engine.dialect.name))
         if result.scalar_one_or_none() is not None:
+            if policy is not None:
+                await project(conn, item, policy)
             return True
         existing = await conn.scalar(
             select(Reading.payload).where(Reading.message_id == item.message_id)

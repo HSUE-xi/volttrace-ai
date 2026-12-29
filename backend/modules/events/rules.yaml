@@ -1,0 +1,15 @@
+# Simulation fixtures only. Never use these thresholds for electrical protection.
+max_gap_seconds: 2
+rules:
+  - id: overload
+    metric: current_ratio
+    above: 1.1
+    hold_seconds: 3
+    recover_below: 0.95
+    recovery_seconds: 2
+  - id: leakage
+    metric: leakage_ma
+    above: 30
+    hold_seconds: 2
+    recover_below: 10
+    recovery_seconds: 2
