@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoltTrace AI · 電跡追蹤</title>
+<style>
+body{margin:8vh auto;padding:0 5%;max-width:760px;background:#ecf4f2;color:#133532;font:17px/1.7 system-ui}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+a{color:#00685e} article{background:white;border-radius:18px;padding:5%;margin:25px 0}
+small{color:#536764}button{background:#00685e;color:white;border:0;border-radius:9px;padding:12px 18px;font:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}code{overflow-wrap:anywhere}
+</style>
+<header><b>VoltTrace AI　電跡追蹤</b><a href="/docs">API 文件 ↗</a></header>
+<article>
+<small>居家用電　/　固定測試資料</small>
+<h1 id="title">載入中…</h1>
+<p id="summary"></p>
+<details><summary>量測紀錄</summary><p id="reading"></p><code id="ref"></code></details>
+<hr>
+<footer><p id="status" role="status">等待載入</p><button disabled id="action">模擬住戶核准</button></footer>
+</article>
+<small>操作只在此分頁生效，重新整理即可重播。沒有實際診斷或通知。<br>可透過 /demo/validate 檢查量測格式。</small>
+<script type="module">
+const el=id=>document.getElementById(id);
+async function get(path){
+  const r=await fetch('/api/v1/'+path);
+  if(!r.ok) throw Error();
+  return r.json();
+}
+try{
+  const [e]=await get('events');
+  const asset=await get('assets/'+e.asset_id);
+  const [sample]=await get('assets/'+e.asset_id+'/history');
+  if(!e.evidence_ids.includes(sample.message_id)) throw Error();
+  el('title').textContent=asset.area+'迴路 · '+e.event_id;
+  el('summary').textContent=e.summary;
+  el('reading').textContent=sample.timestamp+'　'+sample.measurements.current_a+' A';
+  el('ref').textContent=sample.message_id;
+  const steps=['等待住戶確認','模擬工單 WO-001 已建立','模擬電工已接單'];
+  let i=0;
+  el('status').textContent=steps[i];
+  const btn=el('action');
+  btn.disabled=false;
+  btn.onclick=()=>{
+    el('status').textContent=steps[++i];
+    btn.textContent=i===1?'模擬電工接單':'已接單';
+    btn.disabled=i===2;
+  };
+}catch{el('title').textContent='無法核對事件與量測資料';}
+</script>
+</html>

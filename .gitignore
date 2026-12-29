@@ -1,0 +1,17 @@
+.local-tools/
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env*
+*.pem
+*.key
+data/
+*.db
+node_modules/
+dist/
+*.log
+*.pdf
+*.npz
+*.csv

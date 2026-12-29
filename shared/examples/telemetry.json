@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "message_id": "b74404ac-d459-4d71-a702-6c9389ef8ef1",
+  "site_id": "HOME-001",
+  "asset_id": "CIR-002",
+  "timestamp": "2027-01-04T10:30:00+08:00",
+  "sequence": 1024,
+  "measurements": {
+    "voltage_v": 110.2,
+    "current_a": 12.5,
+    "active_power_w": 1320,
+    "leakage_ma": 0.8,
+    "humidity_pct": 65
+  },
+  "source": "simulator"
+}
