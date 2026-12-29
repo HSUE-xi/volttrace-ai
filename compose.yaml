@@ -1,7 +1,7 @@
 name: volttrace-dev
 x-app: &app
   build: .
-  image: volttrace-local:dev
+  image: ${COMPOSE_PROJECT_NAME}-app:dev
   user: "999:999"
   security_opt: ["no-new-privileges:true"]
   cap_drop: [ALL]
@@ -61,6 +61,7 @@ services:
   consumer:
     <<: *app
     restart: "on-failure:3"
+    stop_grace_period: 15s
     depends_on:
       db: {condition: service_healthy}
       broker: {condition: service_healthy}
@@ -79,7 +80,7 @@ services:
       timeout: 2s
       retries: 25
 
-  verify:
+  verify: &verify
     <<: *app
     profiles: [test]
     command: ["python", "-m", "tests.live_flow"]
@@ -92,6 +93,18 @@ services:
     networks: [devices, storage]
     volumes:
       - readerkeys:/run/vt/reader:ro
+
+  probe:
+    <<: *verify
+    command: ["env", "VT_SITE_ID=HOME-001", "python", "-m", "uvicorn",
+              "backend.modules.events.api:app", "--host", "127.0.0.1",
+              "--port", "58491", "--no-access-log"]
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:58491/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
 
 networks:
   devices: {internal: true}

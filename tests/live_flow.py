@@ -61,6 +61,7 @@ async def main():
             raise RuntimeError(f"Batch mismatch: {len(actual)} rows found, {len(target)} expected")
         print(f"PASS: {len(batch)} MQTT PUBACKs, {len(actual)} matching PostgreSQL rows, "
               "10 repeats, 1 conflict, 2 invalid. Reader has no INSERT privilege.")
+        return expected
     finally:
         await db.close()
 

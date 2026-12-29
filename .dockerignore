@@ -19,6 +19,9 @@
 !tests/__init__.py
 !tests/flow_cases.py
 !tests/live_flow.py
+!tests/event_cases.py
+!tests/live_events.py
+!tests/docker_check.py
 **/__pycache__/
 **/*.pem
 **/*.key

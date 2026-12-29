@@ -20,9 +20,9 @@ uv run --locked python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 
 ## 後端開發
 
-[18 張 PostgreSQL 資料表與 ERD](docs/storage.md) · [Docker Compose 與 MQTT 實測步驟](docs/integration.md)
+[19 張 PostgreSQL 資料表與 ERD](docs/storage.md) · [Docker Compose 與 MQTT 實測步驟](docs/integration.md)
 
-在已啟動 Linux 容器引擎的環境執行 `docker compose up --build -d --wait consumer`，再執行 `docker compose --profile test run --rm verify`。測試使用獨立的開發資料卷，不對外發布任何連接埠。
+在 Linux 或 WSL 的本機 Docker 引擎執行 `sh tests/docker-flow.sh`。腳本建立獨立的 Compose 專案，驗證 MQTT 到 PostgreSQL 與事件查詢 API，測完停止本次容器並保留資料卷。全程不發布主機連接埠。
 
 請先看[共用契約](docs/contracts.md)與[量測表及測試](docs/storage.md)。獨立 MQTT 收件程序和展示頁分開執行。需先準備 PostgreSQL 的 telemetry 表、受信任的 TLS Broker 及只可訂閱量測的服務帳號。以受控環境提供 DATABASE_URL、MQTT_HOST、MQTT_USERNAME、MQTT_PASSWORD，私有 CA 另設 MQTT_CA_FILE。切勿提交密碼或連線字串。
 

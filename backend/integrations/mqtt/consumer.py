@@ -2,8 +2,10 @@
 import asyncio
 import logging
 import os
+import signal
 import ssl
 from pathlib import Path
+from threading import Event
 
 import paho.mqtt.client as mqtt
 from pydantic import ValidationError
@@ -73,6 +75,21 @@ def disconnected(client, userdata, flags, reason_code, properties):
         Path("/tmp/volttrace-subscribed").unlink(missing_ok=True)
 
 
+def consume(client: mqtt.Client, stopping: Event):
+    # Stop between deliveries, never in the middle of a transaction or ACK.
+    while not stopping.is_set():
+        if client.loop(timeout=1.0) == mqtt.MQTT_ERR_SUCCESS:
+            continue
+        delay = 1
+        while not stopping.wait(delay):
+            try:
+                if client.reconnect() == mqtt.MQTT_ERR_SUCCESS:
+                    break
+            except OSError:
+                pass
+            delay = min(delay * 2, 120)
+
+
 def main():
     policy = load_policy()
     client = mqtt.Client(
@@ -89,6 +106,8 @@ def main():
     client.on_connect = subscribe
     client.on_subscribe = subscribed
     client.on_disconnect = disconnected
+    stopping = Event()
+    signal.signal(signal.SIGTERM, lambda *_: stopping.set())
     engine = postgres_engine(url)
     with asyncio.Runner() as runner:
         def handle(connection, userdata, message):
@@ -97,7 +116,7 @@ def main():
         client.on_message = handle
         try:
             client.connect(os.environ["MQTT_HOST"], port=int(os.getenv("MQTT_PORT", "8883")), keepalive=60)
-            client.loop_forever()
+            consume(client, stopping)
         finally:
             client.disconnect()
             runner.run(engine.dispose())

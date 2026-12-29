@@ -71,6 +71,7 @@ def finish(path):
             raise AssertionError("Invalid query accepted")
     print("PASS: 31 MQTT deliveries -> 30 unique readings -> 3 events; "
           "2 recovered, 1 active, replay/late data ignored, real HTTP queries validated")
+    return [*data, late]
 
 
 if __name__ == "__main__":
