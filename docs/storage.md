@@ -56,6 +56,8 @@ erDiagram
 
 ## 調查、核准與工單
 
+第六份初始化腳本 [06-investigations.sql](../infrastructure/postgres/06-investigations.sql) 加入四個索引與服務角色的住宅隔離政策。每個事件同時只能有一次 running 調查。vt_api 只能核對 telemetry 的 message_id、site_id、asset_id、observed_at。工具紀錄跟隨調查的住宅範圍。調查、引用及狀態寫入共用事件列鎖，交易失敗時回滾。見[調查 API](investigation-api.md)。
+
 ```mermaid
 erDiagram
     EVENTS ||--o{ INVESTIGATIONS : investigates

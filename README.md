@@ -20,7 +20,7 @@ uv run --locked python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 
 ## 後端開發
 
-[登入與住宅授權 API](docs/auth-api.md) · [21 張 PostgreSQL 資料表與 ERD](docs/storage.md) · [Docker Compose 與 MQTT 實測步驟](docs/integration.md)
+[調查、證據與草稿 API](docs/investigation-api.md) · [登入與住宅授權 API](docs/auth-api.md) · [21 張 PostgreSQL 資料表與 ERD](docs/storage.md) · [Docker Compose 與 MQTT 實測步驟](docs/integration.md)
 
 在 Linux 或 WSL 的本機 Docker 引擎執行 `sh tests/docker-flow.sh`。腳本建立獨立的 Compose 專案，驗證 MQTT 到 PostgreSQL 與事件查詢 API，測完停止本次容器並保留資料卷。全程不發布主機連接埠。
 

@@ -7,15 +7,9 @@ BEGIN
     IF (SELECT count(*) FROM approvals) <> 1 OR EXISTS (SELECT FROM work_orders) THEN
         RAISE EXCEPTION 'Unexpected side effects after rejection';
     END IF;
-    UPDATE events SET workflow_status='investigating' WHERE event_id=target;
-    INSERT INTO investigations(investigation_id,event_id,status)
-        VALUES ('check2',target,'completed');
-    INSERT INTO evidence SELECT 'proof2','check2',target,t.site_id,t.asset_id,
-        'telemetry',message_id::text,message_id,observed_at,'Second observation'
-        FROM telemetry t JOIN events e ON e.last_message_id=t.message_id WHERE e.event_id=target;
-    INSERT INTO drafts(event_id,draft_version,investigation_id,summary,sufficiency)
-        VALUES (target,2,'check2','Simulated draft v2','high');
-    INSERT INTO draft_evidence VALUES (target,2,'check2','proof2','supports');
-    UPDATE events SET workflow_status='pending_approval' WHERE event_id=target;
+    IF (SELECT count(*) FROM drafts WHERE event_id=target) <> 1 OR
+       (SELECT count(*) FROM investigations WHERE event_id=target) <> 1 THEN
+        RAISE EXCEPTION 'Expected one investigation and one rejected draft before revision';
+    END IF;
 END $$;
 COMMIT;

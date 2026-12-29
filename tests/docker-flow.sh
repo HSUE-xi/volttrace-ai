@@ -39,6 +39,8 @@ existing=$(docker ps -aq --filter "$label")
 volumes=$(docker volume ls -q --filter "$label")
 networks=$(docker network ls -q --filter "$label")
 test -z "$existing$volumes$networks"
+all_volumes=$(docker volume ls -q)
+if printf '%s\n' "$all_volumes" | grep -q "^${project}_"; then exit 1; fi
 dc pull --policy missing db broker
 dc build probe
 
@@ -76,14 +78,29 @@ test "$(dc logs --no-color consumer | grep -c 'Discarded telemetry: rejected')" 
 restart_checked db
 dc exec -T probe timeout 30 python -m tests.docker_check compare
 dc exec -T db psql -Xq -v ON_ERROR_STOP=1 -U vt_owner -d volttrace < tests/approval-fixture.sql >/dev/null
+dc exec -T probe timeout 90 python -m tests.investigation_http first
 dc exec -T probe timeout 90 python -m tests.auth_http reject
 dc exec -T db psql -Xq -v ON_ERROR_STOP=1 -U vt_owner -d volttrace < tests/revised-draft.sql >/dev/null
+dc exec -T probe timeout 90 python -m tests.investigation_http second
 dc exec -T probe timeout 90 python -m tests.auth_http approve
 restart_checked db
 dc exec -T probe timeout 30 python -m tests.auth_http persisted
+dc exec -T probe timeout 30 python -m tests.investigation_http persisted
 dc exec -T db psql -Xq -v ON_ERROR_STOP=1 -U vt_owner -d volttrace < tests/approval-check.sql >/dev/null
 dc exec -T probe timeout 30 python -m tests.auth_http revoked
 echo 'PASS: decision ownership, audit, RLS, persisted order and revoked sessions'
+sql "SELECT 'COUNTS: ' || string_agg(format('%s=%s',relname,n), ', ' ORDER BY relname)
+    FROM (SELECT 'events' relname,count(*) n FROM events
+          UNION ALL SELECT 'telemetry',count(*) FROM telemetry
+          UNION ALL SELECT 'investigations',count(*) FROM investigations
+          UNION ALL SELECT 'evidence',count(*) FROM evidence
+          UNION ALL SELECT 'tool_calls',count(*) FROM tool_calls
+          UNION ALL SELECT 'drafts',count(*) FROM drafts
+          UNION ALL SELECT 'draft_evidence',count(*) FROM draft_evidence
+          UNION ALL SELECT 'approvals',count(*) FROM approvals
+          UNION ALL SELECT 'work_orders',count(*) FROM work_orders
+          UNION ALL SELECT 'auth_sessions',count(*) FROM auth_sessions
+          UNION ALL SELECT 'audit_logs',count(*) FROM audit_logs) counts"
 dc stop --timeout 15
 trap - EXIT
 for service in consumer db broker probe init api; do

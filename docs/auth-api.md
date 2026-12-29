@@ -7,7 +7,7 @@
 1. 呼叫 `POST /auth/login`。JSON 必填 `user_id`、`site_id`、`password`。認證服務會核對密碼與住宅成員資格。成功回覆包含 `access_token`、`token_type`、`expires_in`（秒）、`user_id`、`site_id`、`member_role`。勿在網址、日誌或共用文件留下密碼或權杖。
 2. 後續請求使用 `Authorization: Bearer <access_token>`。用 `GET /auth/me` 取得目前身分。每個工作階段只對一戶有效，更換住宅須重新登入。服務帳號綁在單一住宅，不能取得住戶角色。
 3. 呼叫 `GET /events` 或 `GET /events/{event_id}`。讀取最新 `draft_version`、`workflow_status`、`summary`、`evidence_ids`。事件歷程使用 `GET /events/{event_id}/history`。草稿使用 `GET /events/{event_id}/drafts`，按版本由新到舊排列。
-4. 只有當戶 resident 可決策。electrician、admin、service 能讀本戶事件、草稿與模擬工單。用戶端不能提交 user_id、角色或住宅來指定決策者。
+4. 只有當戶 resident 可決策。electrician、admin、service 能讀本戶事件、草稿與模擬工單。[調查、證據與草稿寫入](investigation-api.md) 限 service。用戶端不能提交 user_id、角色或住宅來指定決策者。
 5. `GET /work-orders` 回傳登入住宅的工單。以 `approval_id` 關聯決策。結束後 `POST /auth/logout` 回傳 204 並撤銷目前權杖。
 
 | 請求 | JSON | 成功結果 |
@@ -27,7 +27,7 @@
 
 ## 實測與邊界
 
-在全新隔離環境依 [Docker 驗收步驟](integration.md) 執行 `sh tests/docker-flow.sh`。驗收使用隨機密碼的 6 個合成帳號，明文只在測試程序的私有暫存區使用。登入、查詢、決策、工單、稽核與工作階段由真實 API 和 PostgreSQL 處理。腳本用 SQL 測試資料替代調查及草稿產生器，沒有執行隊友的 Agent，也不會發送通知或派出真實工單。
+在全新隔離環境依 [Docker 驗收步驟](integration.md) 執行 `sh tests/docker-flow.sh`。驗收使用隨機密碼的 6 個合成帳號，明文只在測試程序的私有暫存區使用。登入、調查、證據、草稿、決策、工單、稽核與工作階段由真實 API 和 PostgreSQL 處理。合成服務呼叫端透過 HTTP 提交查證內容。另一戶用 SQL 建立缺少證據的對照資料。沒有執行隊友的 Agent，也不會發送通知或派出真實工單。
 
 帳號由受控佈建程序建立，未提供公開註冊。密碼使用 scrypt（N=131072，r=8，p=1），每個帳號有獨立隨機鹽。權杖含 32 位元組隨機資料，資料庫只保存其 SHA-256 摘要，固定 30 分鐘到期。API 會重新核對帳號啟用狀態、住宅及角色。設計參考 [OWASP 密碼儲存](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) 與 [工作階段管理](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)。
 

@@ -23,6 +23,7 @@
 !tests/live_events.py
 !tests/docker_check.py
 !tests/auth_http.py
+!tests/investigation_http.py
 **/__pycache__/
 **/*.pem
 **/*.key

@@ -86,7 +86,7 @@ def reject():
     assert [r["event_id"] for r in call("/events?asset_id=CIR-003", other)] == ["foreign-event"]
     assert call("/events/foreign-event/drafts", other, expected=409)["detail"] == "INCOMPLETE_DRAFT"
     assert call("/events/foreign-event/approvals", other, version, 409)["detail"] == "INCOMPLETE_EVIDENCE"
-    for suffix in ["", "/history", "/drafts"]:
+    for suffix in ["", "/history", "/drafts", "/investigations", "/evidence"]:
         call(path + suffix, other, expected=404)
         call("/events/foreign-event" + suffix, a, expected=404)
     for user in ["tech", "admin", "agent"]:

@@ -23,7 +23,7 @@ def test_kit_has_current_examples():
 def test_live_and_mock_contract_match():
     live, mock = reader.openapi(), app.openapi()
     paths = [key for key in live["paths"] if key.startswith("/api/") and key in mock["paths"]]
-    assert len(paths) == 7
+    assert len(paths) == 10
     for path in paths:
         method = next(iter(mock["paths"][path]))
         real = live["paths"][path][method]
@@ -31,8 +31,9 @@ def test_live_and_mock_contract_match():
         assert real["security"] == [{"HTTPBearer": []}]
         assert real.get("requestBody") == example.get("requestBody")
         assert example.get("parameters") == real.get("parameters")
-        assert example["responses"]["200"] == real["responses"]["200"]
-    for model in ["EventRow", "Change"]:
+        success = "201" if path == "/api/v1/drafts" else "200"
+        assert example["responses"][success] == real["responses"][success]
+    for model in ["EventRow", "Change", "Investigation", "Evidence", "Draft"]:
         assert live["components"]["schemas"][model] == mock["components"]["schemas"][model]
 
 

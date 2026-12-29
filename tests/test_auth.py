@@ -20,6 +20,9 @@ def test_live_contract_is_current():
     ("/auth/me", None), ("/auth/logout", {}), ("/events", None),
     ("/events/E", None), ("/events/E/history", None), ("/events/E/drafts", None),
     ("/events/E/approvals", {"draft_version": 1}),
+    ("/events/E/investigations", None), ("/events/E/evidence", None),
+    ("/events/E/investigations", {"investigation_id": "I"}),
+    ("/evidence", {}), ("/investigations/I/result", {"status": "failed"}), ("/drafts", {}),
     ("/events/E/rejections", {"draft_version": 1, "reason": "review"}),
     ("/work-orders", None),
 ])

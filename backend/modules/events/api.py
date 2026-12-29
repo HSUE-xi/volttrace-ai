@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from backend.modules.events import auth, decisions
+from backend.modules.events import auth, decisions, investigations
 from backend.modules.events.auth import Current
 from backend.modules.telemetry.store import postgres_engine
 from infrastructure.runtime import database_url
@@ -44,6 +44,7 @@ def create_app():
     app = FastAPI(title="VoltTrace | Authenticated events", lifespan=lifespan)
     app.include_router(auth.router)
     app.include_router(decisions.router)
+    app.include_router(investigations.router)
 
     @app.middleware("http")
     async def private_response(request, call_next):

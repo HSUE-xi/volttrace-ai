@@ -28,7 +28,7 @@ uv run --locked --no-dev python -m uvicorn backend.team_api:app --host 127.0.0.1
 
 **本機 Mock** 使用 http://127.0.0.1:8010。以下 20 條皆可試。所有 POST 是獨立格式預覽，前一個 POST 不會改變下一次 GET。工單是另一時點的範例，看到 WO-001 不代表剛才已完成核准。
 
-**PostgreSQL 服務** 由後端另行啟動。GET /health 回傳 mode=postgres。v0.1 的 x-volttrace-mode 記錄最初的 Mock 範圍。目前後端已支援下列三條事件查詢、草稿讀取、核准、退回及工單清單，均須登入。請另外參考[住宅授權說明](../auth-api.md)及[實際服務 OpenAPI](../auth-openapi.json)。真實事件 ID 由伺服器建立，需先查清單，不要將 EVT-001 寫死。
+**PostgreSQL 服務** 由後端另行啟動。GET /health 回傳 mode=postgres。v0.1 的 x-volttrace-mode 記錄最初的 Mock 範圍。目前後端已支援下列三條事件查詢、[調查、證據及草稿讀寫](../investigation-api.md)、核准、退回及工單清單，均須登入。請另外參考[住宅授權說明](../auth-api.md)及[實際服務 OpenAPI](../auth-openapi.json)。真實事件 ID 由伺服器建立，需先查清單，不要將 EVT-001 寫死。
 
 | 實測過的事件查詢 | 回傳 |
 | --- | --- |
